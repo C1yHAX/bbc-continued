@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2 (2026-12-30)
+
+- The large button says Update when the launcher or the mods have a new version. Nothing is updated before you click it, and "Play without update" starts the game right away. Updating on opening can be switched on in the settings.
+- A download that breaks off goes on with the other server instead of starting again.
+- The whole page grows with the window, so nothing sits small in a corner when it is maximized.
+- If the launcher is closed in the middle of an installation, the files it had saved are kept and Repair finishes the job.
+- Ports that are started by a script also start from folders like `LARP (1)`.
+- Mods that are not installed are no longer counted as on.
+- The game can also be started if the pack was copied by hand or a file is missing.
+- Files that were edited by hand and saved in an older text format are read correctly: `mods.ini`, the radio stations and the scene keys. Before, the game could reset the settings in them.
+- The launcher only says that everything is up to date once it has checked, and own keys are only replaced by a preset after a question.
+
 ## 1.0.1 (2026-12-30)
 
 - The launcher recognizes an installed version of BBC Mods, shows its number and offers the update.

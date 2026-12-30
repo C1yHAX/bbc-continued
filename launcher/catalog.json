@@ -1,20 +1,20 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "news": [
     {
-      "de": "Der Launcher erkennt eine installierte BBC-Version, zeigt ihre Nummer und bietet das Update an.",
-      "en": "The launcher recognizes an installed BBC version, shows its number and offers the update.",
-      "zh": "启动器会识别已安装的 BBC 版本，显示版本号并提供更新。"
+      "de": "Aktualisiert wird nur noch, wenn du auf „Aktualisieren“ klickst. „Ohne Update spielen“ startet das Spiel sofort.",
+      "en": "Updates only start when you click Update. \"Play without update\" starts the game right away.",
+      "zh": "只有点击“更新”才会开始更新。“不更新，直接开始”会立即启动游戏。"
     },
     {
-      "de": "Start- und Mods-Seite zeigen richtig an, welche Mods an sind.",
-      "en": "The start page and the mods page show correctly which mods are on.",
-      "zh": "主页和模组页面会正确显示哪些模组已开启。"
+      "de": "Abgebrochene Downloads laufen beim anderen Server weiter.",
+      "en": "Downloads that break off go on with the other server.",
+      "zh": "中断的下载会从另一个服务器继续。"
     },
     {
-      "de": "Abgebrochene Downloads werden automatisch wiederholt.",
-      "en": "Downloads that break off are tried again automatically.",
-      "zh": "中断的下载会自动重试。"
+      "de": "Eine unterbrochene Installation lässt sich reparieren, deine alten Dateien bleiben gesichert.",
+      "en": "An interrupted installation can be repaired, and your old files stay saved.",
+      "zh": "中断的安装可以修复，你的旧文件会保留备份。"
     }
   ],
   "launcher": null,
