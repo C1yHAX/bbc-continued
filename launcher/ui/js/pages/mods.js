@@ -3,7 +3,7 @@ import { call, update } from '../backend.js'
 import { h, icon } from '../dom.js'
 import { pick, t } from '../i18n.js'
 import { button, row, sheet, switchRow, toggle } from '../parts.js'
-import { change, host, isOn, state } from '../state.js'
+import { change, host, isActive, state } from '../state.js'
 import keys from './keys.js'
 
 const open = place => () => call('open', { place })
@@ -31,10 +31,6 @@ function patchRow(name) {
     ? button(t('patch.undo'), () => patch(name, false), { id: `patch-${name}`, disabled: !backup })
     : button(t('patch.apply'), () => patch(name, true), { id: `patch-${name}`, disabled: found === 'unknown' })
   return row(t(`patch.${name}`), t(`patch.${name}.${found === 'unknown' ? 'unknown' : 'text'}`), control)
-}
-
-function isActive(mod) {
-  return host()?.plugins[mod.id] !== false && mod.switches.some(item => !item.needs && isOn(item.key))
 }
 
 function tile(mod) {

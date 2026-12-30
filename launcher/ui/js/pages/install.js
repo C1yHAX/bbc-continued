@@ -23,7 +23,7 @@ function folderPanel() {
 function packagePanel() {
   const { name, asks, installed, vise } = host()
   const values = { version: state.catalog.version, installed: installed.version }
-  const label = { missing: 'install', foreign: 'install', damaged: 'repair', outdated: 'update', ready: 'reinstall' }[installed.state]
+  const label = { missing: 'install', foreign: 'install', older: 'update', damaged: 'repair', outdated: 'update', ready: 'reinstall' }[installed.state]
   return h('section', { class: 'panel' },
     h('h2', {}, 'BBC Continued'),
     row(t(`install.${installed.state}`, values), t(`install.${installed.state}.text`, values), buttons(
@@ -31,7 +31,7 @@ function packagePanel() {
     asks && row(t('asks.title', { name }), t('asks.text', { name })),
     vise && row(t('vise.title'), t('vise.text'), h('i', { class: 'lamp on' })),
     row(t('install.file'), t('install.file.text'), button(t('install.choose'), installFile)),
-    installed.version && row(t('remove'), t('remove.help'), button(t('remove.yes'), remove, { kind: 'danger' })))
+    ['damaged', 'outdated', 'ready'].includes(installed.state) && row(t('remove'), t('remove.help'), button(t('remove.yes'), remove, { kind: 'danger' })))
 }
 
 export default function install() {

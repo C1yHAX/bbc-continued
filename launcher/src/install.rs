@@ -8,13 +8,16 @@ use std::time::SystemTime;
 use serde::{Deserialize, Serialize};
 use zip::ZipArchive;
 
-use crate::host::{Host, LOADER};
+use crate::catalog::is_newer;
+use crate::host::{Host, LOADER, version_in};
 use crate::{files, switches};
 
 const FOLDER: &str = "bbc-continued";
 const VERSION_FILE: &str = "VERSION.txt";
 const PRESET_INSTALLER: &str = "VI-Body-Preset-Installer.exe";
 const PAYLOAD: &str = "bbc_mods.dll";
+/// What stands before the version in the main DLL, in BBC Mods and in this pack.
+const VERSION_MARKS: [&str; 2] = ["bbc_mods.dll v", "BBC Continued "];
 /// Folders in which other versions of the pack keep their DLLs.
 const OTHER_PLACES: [&str; 3] = ["", "bin/", "bin/mods/"];
 /// The switch for the scenes, which some starters turn on by themselves.
@@ -79,7 +82,9 @@ impl Hashes {
 #[serde(rename_all = "kebab-case")]
 pub enum State {
     Missing,
-    /// Files of another BBC version that this launcher did not install.
+    /// An older version that this launcher did not install.
+    Older,
+    /// Other files of the pack that this launcher did not install.
     Foreign,
     Damaged,
     Outdated,
@@ -92,13 +97,29 @@ pub struct Installed {
     pub version: Option<String>,
 }
 
+/// Reads the version of a pack without a record from its main DLL.
+fn version_of(payload: &Path) -> Option<String> {
+    let bytes = fs::read(payload).ok()?;
+    VERSION_MARKS.iter().find_map(|mark| {
+        let marked = bytes.windows(mark.len()).enumerate().filter(|(_, part)| *part == mark.as_bytes());
+        let mut rests =
+            marked.map(|(at, _)| &bytes[at + mark.len()..]).filter(|rest| rest.first().is_some_and(u8::is_ascii_digit));
+        rests.find_map(|rest| version_in(&String::from_utf8_lossy(&rest[..rest.len().min(12)])))
+    })
+}
+
 pub fn inspect(host: &Host, newest: &str, hashes: &Hashes) -> Installed {
     let Some(record) = Record::load(host) else {
-        let foreign = OTHER_PLACES.iter().chain(&["mods/"]).any(|folder| host.home.join(folder).join(PAYLOAD).is_file());
-        return Installed { state: if foreign { State::Foreign } else { State::Missing }, version: None };
+        let mut places = ["mods/"].iter().chain(&OTHER_PLACES).map(|folder| host.home.join(folder).join(PAYLOAD));
+        let Some(payload) = places.find(|path| path.is_file()) else {
+            return Installed { state: State::Missing, version: None };
+        };
+        let version = version_of(&payload);
+        let older = version.as_ref().is_some_and(|version| is_newer(newest, version));
+        return Installed { state: if older { State::Older } else { State::Foreign }, version };
     };
     let intact = record.libraries.iter().all(|(name, hash)| hashes.get(&placed(host, name)).as_ref() == Some(hash));
-    let state = match (intact, crate::catalog::is_newer(newest, &record.version)) {
+    let state = match (intact, is_newer(newest, &record.version)) {
         (false, _) => State::Damaged,
         (true, true) => State::Outdated,
         (true, false) => State::Ready,
@@ -363,6 +384,23 @@ mod tests {
         assert_eq!((text(&host, "mods/chainsaw.dll.off").as_deref(), text(&host, "mods/chainsaw.dll")), (Some("x"), None));
         assert!(!host.home.join("mods/new.dll").exists() && !host.home.join(FOLDER).exists());
         assert_eq!(inspect(&host, "1.1.0", &hashes).state, State::Foreign);
+    }
+
+    #[test]
+    fn packs_of_others_show_their_version() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = fake(dir.path(), &["vodka-continued.exe"]);
+        let cases = [
+            ("(bbc_mods.dll v0.7.87 initializing (base=", "1.0.0", State::Older, Some("0.7.87")),
+            ("BBC Continued mods, BBC Continued 1.0.0 (base ", "1.0.1", State::Older, Some("1.0.0")),
+            ("BBC Continued 1.0.0 (base ", "1.0.0", State::Foreign, Some("1.0.0")),
+            ("bbc_mods.dll", "1.0.0", State::Foreign, None),
+        ];
+        for (content, newest, state, version) in cases {
+            put(dir.path(), &[("mods/bbc_mods.dll", content)]);
+            let found = inspect(&host, newest, &Hashes::default());
+            assert_eq!((found.state, found.version.as_deref()), (state, version), "{content}");
+        }
     }
 
     #[test]

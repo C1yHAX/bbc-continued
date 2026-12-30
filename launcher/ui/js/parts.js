@@ -1,7 +1,7 @@
 import { update } from './backend.js'
 import { h, icon } from './dom.js'
 import { pick, t } from './i18n.js'
-import { change, isOn, nameOf, state } from './state.js'
+import { change, isMain, isOn, nameOf, state } from './state.js'
 
 export function button(label, run, { kind = '', symbol, id, disabled } = {}) {
   return h('button', { class: `button ${kind}`, onclick: run, disabled: disabled || !!state.job, 'data-id': id ?? label },
@@ -26,11 +26,11 @@ export function foundRow(found) {
 }
 
 const flip = item => on => update('set_switch', { key: item.key, on })
-const isIdle = ({ needs = [] }) => needs.length > 0 && !needs.some(isOn)
+const isIdle = item => !isMain(item) && !item.needs.some(isOn)
 
 export function switchRow(item) {
   const label = pick(item.label)
-  return row(label, pick(item.help), toggle(isOn(item.key), flip(item), label), `${item.needs ? 'child' : ''} ${isIdle(item) ? 'off' : ''}`)
+  return row(label, pick(item.help), toggle(isOn(item.key), flip(item), label), `${isMain(item) ? '' : 'child'} ${isIdle(item) ? 'off' : ''}`)
 }
 
 /** The large buttons at the bottom of the start page. */

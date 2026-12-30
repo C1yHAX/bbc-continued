@@ -300,7 +300,7 @@ fn is_helper(script: &str) -> bool {
         || ["defender", "nvidia", "runasadmin"].iter().any(|word| script.contains(word))
 }
 
-fn version_in(text: &str) -> Option<String> {
+pub fn version_in(text: &str) -> Option<String> {
     text.split(|c: char| !c.is_ascii_digit() && c != '.')
         .map(|token| token.trim_matches('.'))
         .find(|token| token.split('.').count() >= 2 && token.split('.').all(|number| !number.is_empty()))

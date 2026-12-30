@@ -3,7 +3,7 @@ import { call } from '../backend.js'
 import { h, icon } from '../dom.js'
 import { pick, t } from '../i18n.js'
 import { quickFolder, quickSwitch, sheet } from '../parts.js'
-import { change, host, isOn, nameOf, state } from '../state.js'
+import { change, host, isActive, nameOf, state } from '../state.js'
 
 const favourites = ['classic_mode.free_combat', 'classic_mode.steal_any_car', 'classic_mode.steal_armored', 'first_person.enabled']
 
@@ -18,7 +18,7 @@ function hostChip(current) {
 }
 
 function chips(current) {
-  const active = state.catalog.mods.filter(mod => mod.switches.some(item => isOn(item.key) && !item.needs)).length
+  const active = state.catalog.mods.filter(isActive).length
   return h('div', { class: 'chips' },
     current && [hostChip(current), current.vise && chip('VISE'), chip(t('home.active', { count: active }))],
     h('button', { class: 'chip accent', 'data-id': 'news', onclick: () => change({ sheet: 'news' }) }, t('home.news', { version: state.catalog.version })))
@@ -32,7 +32,7 @@ export default function home() {
   return h('div', { class: 'home' },
     chips(current),
     h('h1', {}, state.job ? t(`stage.${state.job.stage}`) : t(`home.${name}`)),
-    h('p', {}, t(text, { version })),
+    h('p', {}, t(text, { version, installed: current?.installed.version })),
     h('div', { class: 'dock' }, current
       ? switches().filter(item => favourites.includes(item.key)).map(quickSwitch)
       : state.found.slice(0, 4).map(quickFolder)),

@@ -57,5 +57,6 @@ export function nextStep() {
   if (installed === 'ready' || installed === 'outdated') {
     return { name: installed, button: t('play'), run: play, isPlay: true }
   }
-  return { name: installed, button: t(installed === 'damaged' ? 'repair' : 'install'), run: install }
+  const label = { damaged: 'repair', older: 'update' }[installed] ?? 'install'
+  return { name: installed, button: t(label), run: install }
 }

@@ -33,3 +33,12 @@ export function isOn(key) {
   const saved = host()?.switches[key]
   return saved ?? state.catalog.mods.flatMap(mod => mod.switches).find(item => item.key === key)?.on ?? false
 }
+
+/** Other switches only have an effect while one of those they need is on. */
+export const isMain = item => !item.needs?.length
+
+/** A mod is on if its file is loaded and one of its main switches is on. */
+export function isActive(mod) {
+  const loaded = host()?.plugins[mod.id] !== false
+  return loaded && mod.switches.some(item => isMain(item) && isOn(item.key))
+}
