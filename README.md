@@ -29,6 +29,13 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
+<p align="center">
+  <b>Join the RPN community</b> for BBC Continued updates, setup help and mod discussions.<br>
+  <a href="https://discord.com/invite/nwwRcbG92f"><b>Join RPN on Discord</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://fluxer.gg/B1jpDQW4"><b>Join RPN on Fluxer</b></a>
+</p>
+
 BBC Continued is a mod pack for GTA VI on PC. It picks up where **BBC Mods 0.7.87** by fxceless ended: the mods run on the current PC ports, Classic Mode works in the places where it used to give up, and a new launcher installs, updates and sets up everything.
 
 Each mod has its own switch, in the launcher and in the game under **Pause > Mod Settings**. The pack contains no game files, you need your own copy of the game.
