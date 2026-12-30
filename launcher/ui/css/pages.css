@@ -36,7 +36,7 @@ body[data-page="home"] #page {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: clamp(10px, 3.8vh, 40px) 40px 26px;
+  padding: clamp(10px, 3.8vh, 28px) 40px 26px;
 }
 
 .home button {
@@ -45,14 +45,19 @@ body[data-page="home"] #page {
 
 .home h1 {
   max-width: 480px;
-  margin: clamp(8px, 2.2vh, 18px) 0 8px;
-  font-size: clamp(44px, 5.2vw, 76px);
-  line-height: 1.02;
+  margin: clamp(8px, 2.2vh, 16px) 0 8px;
+  font-size: clamp(44px, 5.2vw, 60px);
+  line-height: 1.12;
 }
 
 .home > p {
   max-width: 370px;
   font-size: 15.5px;
+}
+
+.home > .button {
+  align-self: flex-start;
+  margin-top: 12px;
 }
 
 .chips {

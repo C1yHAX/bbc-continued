@@ -15,6 +15,9 @@ mod tools;
 use tauri::{Emitter, WindowEvent};
 
 fn main() {
+    if tools::is_second() {
+        return;
+    }
     tools::remove_old_version();
     tauri::Builder::default()
         .manage(commands::App::load())
@@ -31,7 +34,7 @@ fn main() {
             commands::pick_folder,
             commands::use_folder,
             commands::set_start,
-            commands::set_auto_update,
+            commands::set_update_on_start,
             commands::set_switch,
             commands::set_plugin,
             commands::set_key,

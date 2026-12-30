@@ -137,7 +137,7 @@ fn ini(host: &Host) -> std::path::PathBuf {
 
 pub fn read(host: &Host) -> Keybinds {
     let fallback = if host.is_larp() { "default" } else { "vodka_safe" };
-    let text = fs::read_to_string(ini(host)).unwrap_or_else(|_| format!("preset = {fallback}"));
+    let text = files::read_text(&ini(host)).ok().flatten().unwrap_or_else(|| format!("preset = {fallback}"));
     let values: Binds = text
         .lines()
         .filter(|line| !line.trim_start().starts_with([';', '#']))

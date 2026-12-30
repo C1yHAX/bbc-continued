@@ -26,13 +26,23 @@ const windowActions = {
 
 const width = text => [...text].reduce((sum, char) => sum + (char > '\u2e80' ? 2.3 : 1), 0)
 
+let task = null
+let since = -Infinity
+
+/** The task can change right before a click, which was then meant for the old one. */
+function guarded(run) {
+  if (run !== task && task) since = performance.now()
+  task = run
+  return run && (() => performance.now() - since > 800 && run())
+}
+
 export function startButton() {
   const { job } = state
   const step = nextStep()
   const progress = job?.total ? job.done / job.total : 0
   const label = !job ? step.button : job.total ? `${Math.floor(progress * 100)} %` : '…'
   return h('button', {
-    id: 'start', class: job && 'busy', disabled: !!job || !step.run, onclick: step.run,
+    id: 'start', class: job && 'busy', disabled: !!job || !step.run, onclick: guarded(step.run),
     style: `--letters: ${width(label)}; --progress: ${progress}`,
   }, h('strong', {}, label), !job && step.run && h('i', { class: 'arrow' }))
 }

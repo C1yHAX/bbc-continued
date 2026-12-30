@@ -8,12 +8,15 @@ export const { listen } = window.__TAURI__.event
 export const appWindow = window.__TAURI__.window.getCurrentWindow()
 export const read = invoke
 
+let problem = null
+
 /** Runs a command and shows its error. The result is undefined if it failed. */
 export async function call(command, values) {
   try {
     return (await invoke(command, values)) ?? null
   } catch (error) {
-    toast(t(String(error)), true)
+    problem = String(error)
+    toast(t(problem), true)
   }
 }
 
@@ -27,8 +30,9 @@ export async function update(command, values) {
 /** For commands that take a while. */
 export async function work(command, values, run = update) {
   if (state.job) return false
-  change({ job: { stage: 'check', done: 0, total: 0 } })
+  problem = null
+  change({ job: { stage: 'start', done: 0, total: 0 }, problem })
   const result = await run(command, values)
-  change({ job: null })
+  change({ job: null, problem })
   return result
 }

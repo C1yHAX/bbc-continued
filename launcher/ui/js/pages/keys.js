@@ -2,6 +2,7 @@ import { update } from '../backend.js'
 import { captureKey, capturePad } from '../capture.js'
 import { h } from '../dom.js'
 import { t } from '../i18n.js'
+import { confirm } from '../overlay.js'
 import { button, row } from '../parts.js'
 import { change, host } from '../state.js'
 
@@ -12,7 +13,14 @@ const same = { kb_move_mod: 'move_mod', pad_reset_pos: 'nudge_reset' }
 const name = action => t(`key.${same[action] ?? action.replace(/^pad_/, '')}`)
 
 function chooser(value, options, label) {
-  const choose = event => update('use_key_preset', { name: event.target.value })
+  const choose = async ({ target }) => {
+    const name = target.value
+    if (value === 'custom' && !await confirm(t('keys.replace'), t('keys.replace.text'), t('keys.replace.yes'))) {
+      target.selectedIndex = 0
+      return
+    }
+    await update('use_key_preset', { name })
+  }
   return h('select', { onchange: choose, 'aria-label': label, 'data-id': label },
     value === 'custom' && h('option', { selected: true, disabled: true }, t('keys.custom')),
     Object.entries(options).map(([id, text]) => h('option', { value: id, selected: id === value }, t(text))))

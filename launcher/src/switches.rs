@@ -1,5 +1,4 @@
 use std::collections::BTreeMap;
-use std::fs;
 use std::path::Path;
 
 use crate::files;
@@ -15,7 +14,7 @@ fn entry(line: &str) -> Option<(&str, &str)> {
 }
 
 pub fn read(ini: &Path) -> BTreeMap<String, bool> {
-    let text = fs::read_to_string(ini).unwrap_or_default();
+    let text = files::read_text(ini).ok().flatten().unwrap_or_default();
     text.lines()
         .filter_map(entry)
         .map(|(key, value)| {
@@ -28,7 +27,7 @@ pub fn read(ini: &Path) -> BTreeMap<String, bool> {
 }
 
 pub fn write(ini: &Path, group: &str, key: &str, on: bool) -> Result<(), String> {
-    let text = fs::read_to_string(ini).unwrap_or_else(|_| HEADER.to_owned());
+    let text = files::read_text(ini)?.unwrap_or_else(|| HEADER.to_owned());
     let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
     let line = format!("{key} = {}", u8::from(on));
     let mut found = false;
@@ -52,6 +51,8 @@ pub fn write(ini: &Path, group: &str, key: &str, on: bool) -> Result<(), String>
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+
     use super::*;
 
     #[test]
@@ -65,5 +66,22 @@ mod tests {
         let text = fs::read_to_string(&ini).unwrap();
         assert!(text.contains("; Classic Mode\nclassic.a = 0\nclassic.c = 1\n\n; Camera\ncamera.b = 0\n"), "{text}");
         assert_eq!(read(&ini)["classic.c"], true);
+    }
+
+    #[test]
+    fn other_encodings_keep_all_settings() {
+        let dir = tempfile::tempdir().unwrap();
+        let ini = dir.path().join("mods.ini");
+        let text = "; für mich\r\nclassic.a = 1\r\nown.key = 7\r\n";
+        let ansi = text.chars().map(|c| c as u8).collect();
+        let wide = [0xfeff].into_iter().chain(text.encode_utf16()).flat_map(u16::to_le_bytes).collect();
+        for bytes in [ansi, wide, format!("\u{feff}{text}").into_bytes()] as [Vec<u8>; 3] {
+            fs::write(&ini, bytes).unwrap();
+            write(&ini, "Classic Mode", "classic.a", false).unwrap();
+            assert_eq!(fs::read_to_string(&ini).unwrap(), "; für mich\nclassic.a = 0\nown.key = 7\n");
+        }
+        fs::remove_file(&ini).unwrap();
+        fs::create_dir(&ini).unwrap();
+        write(&ini, "Classic Mode", "classic.a", true).unwrap_err();
     }
 }

@@ -1,4 +1,4 @@
-import { call, update, work } from './backend.js'
+import { call, read, update, work } from './backend.js'
 import { t } from './i18n.js'
 import { confirm, toast } from './overlay.js'
 import { change, host, state } from './state.js'
@@ -12,7 +12,9 @@ export const pickFolder = () => update('pick_folder', { title: t('folder.pick') 
 const showInstalled = () => toast(host().asks ? t('asks.text', host()) : t('install.done'))
 
 export async function install() {
-  if (await work('install')) showInstalled()
+  if (!await work('install')) return
+  change({ catalog: await read('catalog'), online: true })
+  showInstalled()
 }
 
 export async function installFile() {
@@ -22,9 +24,8 @@ export async function installFile() {
     return answer
   }
   const answer = await run(null)
-  if (answer?.result === 'unknown' && await confirm(t('install.unknown'), t('install.unknown.text'), t('install.anyway'))) {
-    await run(answer.path)
-  }
+  const question = { unknown: 'install.unknown', unchecked: 'install.unchecked' }[answer?.result]
+  if (question && await confirm(t(question), t(`${question}.text`), t('install.anyway'))) await run(answer.path)
 }
 
 export async function remove() {
@@ -33,12 +34,15 @@ export async function remove() {
 
 export async function updateLauncher() {
   await work('update_launcher', {}, call)
+  change({ skipLauncher: true })
 }
 
 export async function play() {
-  if (host().installed.state === 'outdated' && state.status.autoUpdate) await work('install')
-  if (!await update('play')) return
-  toast(t('play.started'))
+  const { direct } = host()
+  change({ starting: true })
+  const started = await update('play')
+  if (started) toast(t(direct ? 'play.started' : 'home.opened'))
+  setTimeout(() => change({ starting: false }), !started ? 0 : direct ? 20000 : 5000)
 }
 
 export async function patch(name, apply) {
@@ -48,15 +52,16 @@ export async function patch(name, apply) {
   if (await work(apply ? 'apply_patch' : 'undo_patch', { patch: name })) toast(t(`${question}.done`))
 }
 
-/** The one thing to do next. */
+/** The one thing to do next, and `play` if the game can be started as well. */
 export function nextStep() {
   const current = host()
   if (!current) return { name: 'folder', button: t('folder.short'), run: pickFolder }
   if (current.running) return { name: 'running', button: t('running') }
+  if (state.starting) return { name: current.direct ? 'starting' : 'opened', button: t('play') }
   const { state: installed } = current.installed
-  if (installed === 'ready' || installed === 'outdated') {
-    return { name: installed, button: t('play'), run: play, isPlay: true }
-  }
-  const label = { damaged: 'repair', older: 'update' }[installed] ?? 'install'
-  return { name: installed, button: t(label), run: install }
+  const canPlay = installed !== 'missing' && play
+  if (state.status.update && !state.skipLauncher) return { name: 'launcher', button: t('update'), run: updateLauncher, play: canPlay }
+  if (installed === 'ready') return { name: installed, button: t('play'), run: play, play }
+  const label = { damaged: 'repair', older: 'update', outdated: 'update' }[installed] ?? 'install'
+  return { name: installed, button: t(label), run: install, play: canPlay }
 }

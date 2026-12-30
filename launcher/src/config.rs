@@ -5,20 +5,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::files;
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Default)]
 #[serde(default)]
 pub struct Config {
     pub folder: Option<PathBuf>,
     pub known: Vec<PathBuf>,
     pub start: Option<String>,
     pub game: Option<PathBuf>,
-    pub auto_update: bool,
-}
-
-impl Default for Config {
-    fn default() -> Self {
-        Self { folder: None, known: Vec::new(), start: None, game: None, auto_update: true }
-    }
+    pub update_on_start: bool,
 }
 
 fn path() -> PathBuf {
@@ -44,5 +38,16 @@ impl Config {
         self.known.insert(0, folder.clone());
         self.known.truncate(8);
         self.folder = Some(folder);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_old_default_does_not_start_updates() {
+        let saved: Config = serde_json::from_str(r#"{"folder": "C:\\Games", "auto_update": true}"#).unwrap();
+        assert!(saved.folder.is_some() && !saved.update_on_start);
     }
 }

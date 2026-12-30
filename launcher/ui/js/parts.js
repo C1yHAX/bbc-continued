@@ -3,6 +3,9 @@ import { h, icon } from './dom.js'
 import { pick, t } from './i18n.js'
 import { change, isMain, isOn, nameOf, state } from './state.js'
 
+/** Nobody knows whether something is up to date before the servers have answered. */
+export const upToDate = text => t({ null: 'updates.checking', false: 'updates.offline' }[state.online] ?? text)
+
 export function button(label, run, { kind = '', symbol, id, disabled } = {}) {
   return h('button', { class: `button ${kind}`, onclick: run, disabled: disabled || !!state.job, 'data-id': id ?? label },
     symbol && icon(symbol, 18), label)

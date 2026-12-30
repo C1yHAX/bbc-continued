@@ -6,7 +6,11 @@ export const state = {
   status: null,
   found: [],
   job: null,
-  online: true,
+  problem: null,
+  starting: false,
+  skipLauncher: false,
+  /** null until the servers have answered. */
+  online: null,
 }
 
 let render = () => {}
@@ -39,6 +43,5 @@ export const isMain = item => !item.needs?.length
 
 /** A mod is on if its file is loaded and one of its main switches is on. */
 export function isActive(mod) {
-  const loaded = host()?.plugins[mod.id] !== false
-  return loaded && mod.switches.some(item => isMain(item) && isOn(item.key))
+  return !!host()?.loaded[mod.id] && mod.switches.some(item => isMain(item) && isOn(item.key))
 }

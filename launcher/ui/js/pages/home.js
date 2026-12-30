@@ -2,7 +2,7 @@ import { nextStep } from '../actions.js'
 import { call } from '../backend.js'
 import { h, icon } from '../dom.js'
 import { pick, t } from '../i18n.js'
-import { quickFolder, quickSwitch, sheet } from '../parts.js'
+import { button, quickFolder, quickSwitch, sheet, upToDate } from '../parts.js'
 import { change, host, isActive, nameOf, state } from '../state.js'
 
 const favourites = ['classic_mode.free_combat', 'classic_mode.steal_any_car', 'classic_mode.steal_armored', 'first_person.enabled']
@@ -24,15 +24,23 @@ function chips(current) {
     h('button', { class: 'chip accent', 'data-id': 'news', onclick: () => change({ sheet: 'news' }) }, t('home.news', { version: state.catalog.version })))
 }
 
+function explanation({ name }) {
+  if (state.problem) return t(state.problem)
+  if (state.job) return t('stage.text')
+  if (name === 'ready') return upToDate('home.ready.text')
+  if (!host() && state.found.length) return t('home.folder.found')
+  return t(`home.${name}.text`, { version: state.catalog.version, installed: host()?.installed.version, launcher: state.status.update })
+}
+
 export default function home() {
-  const { name } = nextStep()
+  const step = nextStep()
   const current = host()
   const { version, news } = state.catalog
-  const text = !current && state.found.length ? 'home.folder.found' : `home.${name}.text`
   return h('div', { class: 'home' },
     chips(current),
-    h('h1', {}, state.job ? t(`stage.${state.job.stage}`) : t(`home.${name}`)),
-    h('p', {}, t(text, { version, installed: current?.installed.version })),
+    h('h1', {}, state.job ? t(`stage.${state.job.stage}`) : t(`home.${step.name}`)),
+    h('p', {}, explanation(step)),
+    !state.job && step.play && step.play !== step.run && button(t(`play.${step.button === t('update') ? 'anyway' : 'still'}`), step.play, { id: 'play-anyway' }),
     h('div', { class: 'dock' }, current
       ? switches().filter(item => favourites.includes(item.key)).map(quickSwitch)
       : state.found.slice(0, 4).map(quickFolder)),

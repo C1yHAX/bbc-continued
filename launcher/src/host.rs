@@ -204,6 +204,11 @@ impl Host {
         script.or(names.first()).cloned()
     }
 
+    /// Some launchers only open their own window, and the game is started there.
+    pub fn starts_game(&self, name: &str) -> bool {
+        self.plays() || self.launcher() != Some(self.start_path(name))
+    }
+
     pub fn start_path(&self, name: &str) -> PathBuf {
         let path = self.folder.join(name);
         if path.is_file() { path } else { self.bin.join(name) }

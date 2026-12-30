@@ -15,7 +15,10 @@ use crate::{files, switches};
 const FOLDER: &str = "bbc-continued";
 const VERSION_FILE: &str = "VERSION.txt";
 const PRESET_INSTALLER: &str = "VI-Body-Preset-Installer.exe";
-const PAYLOAD: &str = "bbc_mods.dll";
+pub const PAYLOAD: &str = "bbc_mods.dll";
+/// Endings of files that only exist during an installation.
+const FRESH: &str = ".bbc-new";
+const PREVIOUS: &str = ".bbc-previous";
 /// What stands before the version in the main DLL, in BBC Mods and in this pack.
 const VERSION_MARKS: [&str; 2] = ["bbc_mods.dll v", "BBC Continued "];
 /// Folders in which other versions of the pack keep their DLLs.
@@ -24,7 +27,7 @@ const OTHER_PLACES: [&str; 3] = ["", "bin/", "bin/mods/"];
 const ADULT: &str = "intimacy.enabled";
 
 /// What the last installation did, so that it can be checked and undone.
-#[derive(Serialize, Deserialize, Default)]
+#[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(default)]
 struct Record {
     version: String,
@@ -111,18 +114,19 @@ fn version_of(payload: &Path) -> Option<String> {
 pub fn inspect(host: &Host, newest: &str, hashes: &Hashes) -> Installed {
     let Some(record) = Record::load(host) else {
         let mut places = ["mods/"].iter().chain(&OTHER_PLACES).map(|folder| host.home.join(folder).join(PAYLOAD));
-        let Some(payload) = places.find(|path| path.is_file()) else {
+        let Some(payload) = places.find_map(|path| if path.is_file() { Some(path) } else { files::switched_off(&path) }) else {
             return Installed { state: State::Missing, version: None };
         };
         let version = version_of(&payload);
         let older = version.as_ref().is_some_and(|version| is_newer(newest, version));
         return Installed { state: if older { State::Older } else { State::Foreign }, version };
     };
-    let intact = record.libraries.iter().all(|(name, hash)| hashes.get(&placed(host, name)).as_ref() == Some(hash));
-    let state = match (intact, is_newer(newest, &record.version)) {
-        (false, _) => State::Damaged,
-        (true, true) => State::Outdated,
-        (true, false) => State::Ready,
+    let is_awake = host.home.join("mods").join(PAYLOAD).is_file();
+    let intact = is_awake && record.libraries.iter().all(|(name, hash)| hashes.get(&placed(host, name)).as_ref() == Some(hash));
+    let state = match (is_newer(newest, &record.version), intact) {
+        (true, _) => State::Outdated,
+        (false, true) => State::Ready,
+        (false, false) => State::Damaged,
     };
     Installed { state, version: Some(record.version) }
 }
@@ -180,53 +184,93 @@ pub fn install(host: &Host, package: &Path, progress: &dyn Fn(u64, u64)) -> Resu
     let mut zip = ZipArchive::new(file).map_err(|_| "error.package_damaged")?;
     let version = version(&mut zip)?;
     let steps = plan(&mut zip, host)?;
-    let mut work = Work { host, record: Record::load(host).unwrap_or_default(), written: Vec::new() };
-    work.record.libraries.clear();
-    let result = steps
-        .iter()
-        .enumerate()
-        .try_for_each(|(n, step)| {
-            progress(n as u64, steps.len() as u64);
-            work.write(&mut zip, step)
+    let mut work = Work::new(host);
+    let others = work.others(&steps);
+    let result = work
+        .prepare(&version, &steps, &others)
+        .and_then(|()| {
+            steps.iter().enumerate().try_for_each(|(n, step)| {
+                progress(n as u64, steps.len() as u64);
+                work.write(&mut zip, step)
+            })
         })
-        .and_then(|()| work.clear_others(&steps));
+        .and_then(|()| work.clear(&others));
     if let Err(error) = result {
         work.undo();
         return Err(error);
     }
-    for (_, previous) in &work.written {
-        previous.iter().for_each(|path| drop(fs::remove_file(path)));
-    }
-    work.record.version = version;
     work.record.save(host)?;
+    for (path, _) in &work.written {
+        let _ = fs::remove_file(files::sibling(path, PREVIOUS));
+    }
     if switches::read(&host.ini()).contains_key(ADULT) { Ok(()) } else { switches::write(&host.ini(), "Intimacy", ADULT, false) }
 }
 
 struct Work<'a> {
     host: &'a Host,
+    before: Option<Record>,
     record: Record,
     /// Each file that changed and where the previous one waits until all is done.
     written: Vec<(PathBuf, Option<PathBuf>)>,
 }
 
-impl Work<'_> {
+impl<'a> Work<'a> {
+    fn new(host: &'a Host) -> Self {
+        let before = Record::load(host);
+        Self { host, record: before.clone().unwrap_or_default(), before, written: Vec::new() }
+    }
+
+    /// What the new version no longer has, and DLLs of other versions that would be loaded twice.
+    fn others(&self, steps: &[Step]) -> BTreeSet<String> {
+        let libraries = steps.iter().filter_map(|step| step.name.strip_prefix("mods/")).filter(|file| file.ends_with(".dll"));
+        let twice = libraries.chain([LOADER]).flat_map(|file| OTHER_PLACES.map(|folder| format!("{folder}{file}")));
+        let is_ours = |(name, hash): &(&String, &String)| files::sha256(&placed(self.host, name)).as_ref() == Ok(*hash);
+        let own = self.record.libraries.iter().filter(is_ours).map(|(name, _)| name);
+        let mut names: BTreeSet<String> = twice.chain(self.record.added.iter().chain(own).cloned()).collect();
+        names.retain(|name| steps.iter().all(|step| step.name != *name) && !is_foreign(self.host, name));
+        names
+    }
+
+    /// Saves the player's files and notes all changes first, so that even an interrupted installation can be undone.
+    fn prepare(&mut self, version: &str, steps: &[Step], others: &BTreeSet<String>) -> Result<(), String> {
+        let new = steps.iter().filter(|step| !step.personal).map(|step| &step.name);
+        for name in new.clone().chain(others) {
+            if self.record.added.contains(name) || self.record.replaced.contains_key(name) {
+                continue;
+            }
+            let path = placed(self.host, name);
+            if path.is_file() {
+                let old = files::key(path.strip_prefix(&self.host.home).unwrap_or(&path));
+                let backup = backup_of(self.host, &old);
+                let folder = backup.parent().unwrap_or(&self.host.home);
+                fs::create_dir_all(folder).and_then(|()| fs::copy(&path, &backup)).map_err(|e| format!("{name}: {e}"))?;
+                self.record.replaced.insert(name.clone(), old);
+            } else if !others.contains(name) {
+                self.record.added.insert(name.clone());
+            }
+        }
+        self.record.version = version.into();
+        self.record.libraries = new.filter(|name| name.ends_with(".dll")).map(|name| (name.clone(), String::new())).collect();
+        self.record.save(self.host)
+    }
+
     fn write(&mut self, zip: &mut ZipArchive<fs::File>, step: &Step) -> Result<(), String> {
         let fail = |e: io::Error| format!("{}: {e}", step.name);
-        let target = placed(self.host, &step.name);
+        let old = placed(self.host, &step.name);
+        // The main DLL has no switch in the launcher, so it is always installed switched on.
+        let target = if step.name.ends_with(PAYLOAD) { self.host.home.join(&step.name) } else { old.clone() };
         if let Some(parent) = target.parent() {
             fs::create_dir_all(parent).map_err(fail)?;
         }
-        let fresh = files::sibling(&target, ".new");
+        let fresh = files::sibling(&target, FRESH);
         let mut entry = zip.by_index(step.index).map_err(|_| "error.package_damaged")?;
-        fs::File::create(&fresh).and_then(|mut out| io::copy(&mut entry, &mut out)).map_err(fail)?;
-        if !target.is_file() {
-            self.written.push((target.clone(), None));
-            if !step.personal {
-                self.record.added.insert(step.name.clone());
-            }
-        } else if let Err(error) = self.take_away(&step.name, &target) {
+        let copied = fs::File::create(&fresh).and_then(|mut out| io::copy(&mut entry, &mut out)).map_err(fail);
+        if let Err(error) = copied.and_then(|_| self.set_aside(&old)) {
             let _ = fs::remove_file(&fresh);
             return Err(error);
+        }
+        if target != old {
+            self.written.push((target.clone(), None));
         }
         files::rename(&fresh, &target).map_err(fail)?;
         if step.name.ends_with(".dll") {
@@ -235,35 +279,22 @@ impl Work<'_> {
         Ok(())
     }
 
-    /// Moves a file out of the way, and into the backup if it does not come from this launcher.
-    fn take_away(&mut self, name: &str, path: &Path) -> Result<(), String> {
-        let fail = |e: io::Error| format!("{name}: {e}");
-        if !self.record.added.contains(name) && !self.record.replaced.contains_key(name) {
-            let old = files::key(path.strip_prefix(&self.host.home).unwrap_or(path));
-            let backup = backup_of(self.host, &old);
-            fs::create_dir_all(backup.parent().unwrap_or(&self.host.home)).map_err(fail)?;
-            fs::copy(path, &backup).map_err(fail)?;
-            self.record.replaced.insert(name.into(), old);
+    fn set_aside(&mut self, path: &Path) -> Result<(), String> {
+        let previous = path.is_file().then(|| files::sibling(path, PREVIOUS));
+        if let Some(previous) = &previous {
+            files::rename(path, previous).map_err(|_| "error.file_in_use")?;
         }
-        let waiting = files::sibling(path, ".old");
-        files::rename(path, &waiting).map_err(|_| "error.file_in_use")?;
-        self.written.push((path.into(), Some(waiting)));
+        self.written.push((path.into(), previous));
         Ok(())
     }
 
-    /// Removes what the new version no longer has, and DLLs of other versions that would be loaded twice.
-    fn clear_others(&mut self, steps: &[Step]) -> Result<(), String> {
-        let is_new = |name: &String| steps.iter().any(|step| step.name == *name);
-        let libraries = steps.iter().filter_map(|step| step.name.strip_prefix("mods/")).filter(|file| file.ends_with(".dll"));
-        let twice = libraries.chain([LOADER]).flat_map(|file| OTHER_PLACES.map(|folder| format!("{folder}{file}")));
-        let mut names: BTreeSet<String> = twice.chain(self.record.added.iter().cloned()).collect();
-        names.retain(|name| !is_new(name) && !is_foreign(self.host, name));
-        for name in names {
-            let path = placed(self.host, &name);
+    fn clear(&mut self, others: &BTreeSet<String>) -> Result<(), String> {
+        for name in others {
+            let path = placed(self.host, name);
             if path.is_file() {
-                self.take_away(&name, &path)?;
+                self.set_aside(&path)?;
             }
-            self.record.added.remove(&name);
+            self.record.added.remove(name);
         }
         Ok(())
     }
@@ -275,20 +306,26 @@ impl Work<'_> {
                 let _ = files::rename(previous, target);
             }
         }
+        let _ = match &self.before {
+            Some(record) => record.save(self.host),
+            None => fs::remove_file(Record::path(self.host)).map_err(|e| e.to_string()),
+        };
     }
 }
 
 /// Puts the folder back to how it was before the first installation. Settings and music stay.
 pub fn remove(host: &Host) -> Result<(), String> {
     let record = Record::load(host).ok_or("error.nothing_installed")?;
-    for name in record.added.iter().chain(record.replaced.keys()).filter(|name| !is_foreign(host, name)) {
-        let name = files::safe_relative(name).ok_or("error.package_unsafe")?;
-        let path = host.home.join(&name);
-        for path in [Some(path.clone()).filter(|path| path.is_file()), files::switched_off(&path)].into_iter().flatten() {
+    let ours = record.added.iter().chain(record.replaced.keys()).filter(|name| !is_foreign(host, name));
+    let names: Vec<PathBuf> = ours.map(|name| files::safe_relative(name)).collect::<Option<_>>().ok_or("error.package_unsafe")?;
+    for path in names.iter().map(|name| host.home.join(name)) {
+        for path in [files::switched_off(&path), Some(path)].into_iter().flatten().filter(|path| path.is_file()) {
             fs::remove_file(&path).map_err(|_| "error.file_in_use")?;
         }
-        remove_empty_parents(host, &name);
     }
+    let folders: BTreeSet<&Path> = names.iter().filter_map(|name| name.parent()).collect();
+    folders.into_iter().for_each(|folder| remove_leftovers(&host.home.join(folder)));
+    names.iter().for_each(|name| remove_empty_parents(host, name));
     for name in record.replaced.values() {
         let target = host.home.join(files::safe_relative(name).ok_or("error.package_unsafe")?);
         if target.exists() {
@@ -300,6 +337,17 @@ pub fn remove(host: &Host) -> Result<(), String> {
         fs::copy(backup_of(host, name), target).map_err(|e| format!("{name}: {e}"))?;
     }
     fs::remove_dir_all(host.home.join(FOLDER)).map_err(|e| e.to_string())
+}
+
+/// What an interrupted installation did not finish.
+fn remove_leftovers(folder: &Path) {
+    let places = [folder.to_owned(), folder.join("disabled"), folder.join(".disabled")];
+    for entry in places.iter().filter_map(|place| fs::read_dir(place).ok()).flatten().flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name.ends_with(FRESH) || name.ends_with(PREVIOUS) {
+            let _ = fs::remove_file(entry.path());
+        }
+    }
 }
 
 fn remove_empty_parents(host: &Host, name: &Path) {
@@ -401,6 +449,107 @@ mod tests {
             let found = inspect(&host, newest, &Hashes::default());
             assert_eq!((found.state, found.version.as_deref()), (state, version), "{content}");
         }
+    }
+
+    #[test]
+    fn an_interrupted_installation_keeps_the_players_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = fake(dir.path(), &["vodka-continued.exe", "mods/bbc_mods.dll", "mods/bbc_mods.dll.old"]);
+        let package = package(dir.path(), "1.0.0", "one", &["mods/new.dll"]);
+        let mut zip = ZipArchive::new(fs::File::open(&package).unwrap()).unwrap();
+        let steps = plan(&mut zip, &host).unwrap();
+        let mut work = Work::new(&host);
+        work.prepare("1.0.0", &steps, &BTreeSet::new()).unwrap();
+        for step in &steps[..steps.len() - 1] {
+            work.write(&mut zip, step).unwrap();
+        }
+        assert_eq!(text(&host, "mods/bbc_mods.dll").unwrap(), "one");
+        assert_eq!(inspect(&host, "1.0.0", &Hashes::default()).state, State::Damaged);
+
+        install(&host, &package, &|_, _| {}).unwrap();
+        assert_eq!(inspect(&host, "1.0.0", &Hashes::default()).state, State::Ready);
+        remove(&host).unwrap();
+        let mods = fs::read_dir(host.home.join("mods")).unwrap().map(|entry| entry.unwrap().file_name().into_string().unwrap());
+        assert_eq!(mods.collect::<BTreeSet<_>>(), ["bbc_mods.dll", "bbc_mods.dll.old"].map(String::from).into());
+        assert_eq!(
+            (text(&host, "mods/bbc_mods.dll").unwrap(), text(&host, "mods/bbc_mods.dll.old").unwrap()),
+            ("x".into(), "x".into())
+        );
+    }
+
+    #[test]
+    fn a_failed_update_changes_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = fake(dir.path(), &["vodka-continued.exe"]);
+        install(&host, &package(dir.path(), "1.0.0", "one", &[]), &|_, _| {}).unwrap();
+        fs::create_dir(host.home.join("mods/new.dll")).unwrap();
+        install(&host, &package(dir.path(), "1.1.0", "two", &["mods/new.dll"]), &|_, _| {}).unwrap_err();
+        assert_eq!(text(&host, "mods/bbc_mods.dll").unwrap(), "one");
+        let found = inspect(&host, "1.0.0", &Hashes::default());
+        assert_eq!((found.state, found.version.as_deref()), (State::Ready, Some("1.0.0")));
+    }
+
+    #[test]
+    fn dropped_files_go_and_come_back_with_the_old_pack() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = fake(dir.path(), &["vodka-continued.exe", "mods/bbc_mods.dll", "mods/radio.dll", "mods/other.dll"]);
+        install(&host, &package(dir.path(), "1.0.0", "one", &["mods/radio.dll"]), &|_, _| {}).unwrap();
+        install(&host, &package(dir.path(), "1.1.0", "two", &[]), &|_, _| {}).unwrap();
+        assert_eq!((text(&host, "mods/radio.dll"), text(&host, "mods/other.dll").as_deref()), (None, Some("x")));
+        put(&host.home, &[("mods/radio.dll", "the player's own")]);
+        install(&host, &package(dir.path(), "1.2.0", "three", &[]), &|_, _| {}).unwrap();
+        assert_eq!(text(&host, "mods/radio.dll").unwrap(), "the player's own");
+        fs::remove_file(host.home.join("mods/radio.dll")).unwrap();
+        remove(&host).unwrap();
+        assert_eq!(text(&host, "mods/radio.dll").unwrap(), "x");
+    }
+
+    #[test]
+    fn the_main_library_is_switched_on_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = fake(dir.path(), &["vodka-continued.exe"]);
+        let package = package(dir.path(), "1.0.0", "one", &[]);
+        install(&host, &package, &|_, _| {}).unwrap();
+        fs::rename(host.home.join("mods/bbc_mods.dll"), host.home.join("mods/bbc_mods.dll.disabled")).unwrap();
+        assert_eq!(inspect(&host, "1.0.0", &Hashes::default()).state, State::Damaged);
+        install(&host, &package, &|_, _| {}).unwrap();
+        assert_eq!(inspect(&host, "1.0.0", &Hashes::default()).state, State::Ready);
+        assert_eq!((text(&host, "mods/bbc_mods.dll").as_deref(), text(&host, "mods/bbc_mods.dll.disabled")), (Some("one"), None));
+    }
+
+    #[test]
+    fn a_pack_that_the_player_switched_off_stays_off() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = fake(dir.path(), &["vodka-continued.exe", "mods/bbc_mods.dll.off"]);
+        let files = |host: &Host| (text(host, "mods/bbc_mods.dll"), text(host, "mods/bbc_mods.dll.off"));
+        fs::create_dir_all(host.home.join("mods/new.dll")).unwrap();
+        install(&host, &package(dir.path(), "1.0.0", "bad", &["mods/new.dll"]), &|_, _| {}).unwrap_err();
+        assert_eq!(files(&host), (None, Some("x".into())));
+        install(&host, &package(dir.path(), "1.0.0", "one", &[]), &|_, _| {}).unwrap();
+        assert_eq!(files(&host), (Some("one".into()), None));
+        remove(&host).unwrap();
+        assert_eq!(files(&host), (None, Some("x".into())));
+    }
+
+    #[test]
+    fn removing_leaves_nothing_of_an_interrupted_installation() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = fake(dir.path(), &["vodka-continued.exe"]);
+        install(&host, &package(dir.path(), "1.0.0", "one", &[]), &|_, _| {}).unwrap();
+        fs::rename(host.home.join("mods/chainsaw.dll"), host.home.join("mods/chainsaw.dll.disabled")).unwrap();
+        put(&host.home, &[("mods/chainsaw.dll.disabled.bbc-previous", "one"), ("mods/chainsaw.dll.disabled.bbc-new", "tw")]);
+        remove(&host).unwrap();
+        assert_eq!(fs::read_dir(host.home.join("mods")).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn a_newer_version_also_repairs() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = fake(dir.path(), &["vodka-continued.exe"]);
+        install(&host, &package(dir.path(), "1.0.0", "one", &[]), &|_, _| {}).unwrap();
+        fs::remove_file(host.home.join("mods/chainsaw.dll")).unwrap();
+        let state = |newest| inspect(&host, newest, &Hashes::default()).state;
+        assert_eq!((state("1.0.0"), state("1.1.0")), (State::Damaged, State::Outdated));
     }
 
     #[test]

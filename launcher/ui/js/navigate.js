@@ -35,6 +35,15 @@ function move([dx, dy]) {
   best?.node.scrollIntoView({ block: 'nearest' })
 }
 
+const isList = node => node.tagName === 'SELECT'
+
+/** An open list cannot be moved through with a controller, so each press takes the next entry. */
+function activate(node) {
+  if (!isList(node)) return node.click()
+  node.selectedIndex = (node.selectedIndex + 1) % node.length
+  node.dispatchEvent(new Event('change'))
+}
+
 function press(key) {
   if (directions[key]) return move(directions[key]), true
   if (document.querySelector('dialog[open]')) return false
@@ -44,13 +53,13 @@ function press(key) {
     return true
   }
   const step = nextStep()
-  if (key === 'Start' && step.isPlay && !state.job) return step.run(), true
+  if (key === 'Start' && step.play && !state.job) return step.play(), true
   return false
 }
 
 function readPads(now) {
   requestAnimationFrame(readPads)
-  if (paused || !document.hasFocus()) return
+  const isActive = !paused && document.hasFocus()
   for (const pad of navigator.getGamepads()) {
     for (const [index, key] of Object.entries(padKeys)) {
       const id = `${pad?.index}:${index}`
@@ -58,22 +67,40 @@ function readPads(now) {
         held.delete(id)
         continue
       }
+      if (!isActive) {
+        held.set(id, Infinity)
+        continue
+      }
       const since = held.get(id)
       const repeats = directions[key] && since && now > since
       if (since && !repeats) continue
       held.set(id, now + (since ? 110 : 420))
-      if (key === 'Enter') document.activeElement.click()
+      if (key === 'Enter') activate(document.activeElement)
       else if (key === 'Escape' && document.querySelector('dialog[open]')) document.querySelector('dialog').close()
       else press(key)
     }
   }
 }
 
+/** The second half of a double click must not hit what the first one has brought up. */
+function ignoreDoubleClicks() {
+  let last
+  addEventListener('click', event => {
+    const id = event.target.closest('[data-id]')?.dataset.id
+    if (event.detail > 1 && id !== last) event.stopImmediatePropagation()
+    last = id
+  }, true)
+}
+
 export function startNavigation() {
+  ignoreDoubleClicks()
   addEventListener('keydown', event => {
     if (paused || event.ctrlKey || event.altKey || event.metaKey) return
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
-    if (document.activeElement.tagName === 'SELECT' && key.startsWith('Arrow')) return
+    if (isList(document.activeElement)) {
+      if (document.activeElement.matches(':open')) return
+      if (key === 'Enter') document.activeElement.showPicker()
+    }
     if (press(key)) event.preventDefault()
   })
   requestAnimationFrame(readPads)

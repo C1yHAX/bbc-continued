@@ -39,7 +39,7 @@ impl Drop for Busy<'_> {
 pub struct Status {
     version: &'static str,
     update: Option<String>,
-    auto_update: bool,
+    update_on_start: bool,
     newest: String,
     host: Option<HostStatus>,
 }
@@ -55,10 +55,13 @@ struct HostStatus {
     vise: bool,
     running: bool,
     start: Option<String>,
+    /// Otherwise the start only opens the launcher of the port.
+    direct: bool,
     starts: Vec<String>,
     installed: Installed,
     switches: BTreeMap<String, bool>,
     plugins: BTreeMap<String, bool>,
+    loaded: BTreeMap<String, bool>,
     keybinds: Keybinds,
     game: Option<PathBuf>,
     skin: PatchState,
@@ -83,7 +86,10 @@ struct Progress<'a> {
 #[serde(rename_all = "camelCase", tag = "result", content = "path")]
 pub enum FileInstall {
     Cancelled,
+    /// Not the published version.
     Unknown(PathBuf),
+    /// Without a connection nobody can tell.
+    Unchecked(PathBuf),
     Done,
 }
 
@@ -132,7 +138,7 @@ impl App {
         Status {
             version: VERSION,
             update: update.map(|new| new.version.clone()),
-            auto_update: config.auto_update,
+            update_on_start: config.update_on_start,
             host: self.host().ok().map(|host| self.host_status(&host, &config, &catalog)),
             newest: catalog.version,
         }
@@ -141,7 +147,9 @@ impl App {
     fn host_status(&self, host: &Host, config: &Config, catalog: &Catalog) -> HostStatus {
         let game = self.game(Some(host));
         let starts = host.starts();
-        let plugin = |file: &Option<String>| host.plugin(file.as_deref()?).map(|(_, off)| off.is_none());
+        let start = config.start.clone().filter(|name| starts.contains(name)).or_else(|| host.default_start());
+        let plugin = |file: &str| host.plugin(file).map(|(_, off)| off.is_none());
+        let is_loaded = |file: &Option<String>| plugin(file.as_deref().unwrap_or(install::PAYLOAD)) == Some(true);
         HostStatus {
             name: host.name.clone(),
             version: host.version(),
@@ -150,11 +158,13 @@ impl App {
             asks: host.asks(),
             vise: host.has_vise(),
             running: host.is_running(),
-            start: config.start.clone().filter(|name| starts.contains(name)).or_else(|| host.default_start()),
+            direct: start.as_deref().is_none_or(|name| host.starts_game(name)),
+            start,
             starts,
             installed: install::inspect(host, &catalog.version, &self.hashes),
             switches: switches::read(&host.ini()),
-            plugins: catalog.mods.iter().filter_map(|m| Some((m.id.clone(), plugin(&m.file)?))).collect(),
+            plugins: catalog.mods.iter().filter_map(|m| Some((m.id.clone(), plugin(m.file.as_deref()?)?))).collect(),
+            loaded: catalog.mods.iter().map(|m| (m.id.clone(), is_loaded(&m.file))).collect(),
             keybinds: keybinds::read(host),
             skin: self.patches.get(Patch::Skin, game.as_deref()),
             phone: self.patches.get(Patch::Phone, game.as_deref()),
@@ -243,8 +253,8 @@ pub fn set_start(app: State<App>, name: String) -> Answer {
 }
 
 #[tauri::command(async)]
-pub fn set_auto_update(app: State<App>, on: bool) -> Answer {
-    app.change(|config| config.auto_update = on)?;
+pub fn set_update_on_start(app: State<App>, on: bool) -> Answer {
+    app.change(|config| config.update_on_start = on)?;
     Ok(app.status())
 }
 
@@ -311,9 +321,14 @@ pub fn install_file(
     let picked =
         trusted.or_else(|| rfd::FileDialog::new().set_parent(&window).set_title(title).add_filter("ZIP", &["zip"]).pick_file());
     let Some(package) = picked else { return Ok(FileInstall::Cancelled) };
-    let expected = app.catalog.lock().unwrap().package.clone();
-    if !is_trusted && !expected.is_some_and(|p| files::sha256(&package).is_ok_and(|hash| hash.eq_ignore_ascii_case(&p.sha256))) {
-        return Ok(FileInstall::Unknown(package));
+    if !is_trusted {
+        let known = app.catalog.lock().unwrap().package.clone();
+        let Some(expected) = known.or_else(|| app.fetch_catalog().ok()?.package) else {
+            return Ok(FileInstall::Unchecked(package));
+        };
+        if !files::sha256(&package).is_ok_and(|hash| hash.eq_ignore_ascii_case(&expected.sha256)) {
+            return Ok(FileInstall::Unknown(package));
+        }
     }
     install::install(&host, &package, &|done, total| report(&handle, "install", done, total))?;
     Ok(FileInstall::Done)
@@ -368,9 +383,10 @@ pub fn update_launcher(handle: AppHandle, app: State<App>) -> Result<(), String>
     let new = app.fetch_catalog()?.launcher.filter(|new| is_newer(&new.version, VERSION)).ok_or("error.no_package")?;
     let current = std::env::current_exe().map_err(|e| e.to_string())?;
     let fresh = files::sibling(&current, ".new");
+    fs::File::create(&fresh).map_err(|_| "error.launcher_folder")?;
     download::asset(&new, &fresh, &|done, total| report(&handle, "download", done, total))?;
     tools::replace_running(&current, &fresh)?;
-    std::process::Command::new(&current).spawn().map_err(|e| e.to_string())?;
+    std::process::Command::new(&current).arg(tools::UPDATED).spawn().map_err(|e| e.to_string())?;
     handle.exit(0);
     Ok(())
 }
