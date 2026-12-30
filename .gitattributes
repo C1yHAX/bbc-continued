@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.txt text eol=crlf
+*.bc1 binary
+*.bc7 binary
+*.bin binary
+*.dxbc binary
+*.linear binary
+*.panim binary
+*.rbf binary
+*.rgba binary

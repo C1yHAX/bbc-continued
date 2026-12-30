@@ -1,0 +1,16 @@
+[package]
+name = "salon-plus"
+description = "Keeps the salon look and offers every style at every salon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "salon_plus"
+crate-type = ["cdylib"]
+
+[dependencies]
+bbc-runtime.workspace = true
+tracing.workspace = true
+windows-sys.workspace = true

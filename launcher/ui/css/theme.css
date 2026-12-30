@@ -1,0 +1,143 @@
+@font-face {
+  font-family: Anton;
+  src: url(../fonts/Anton-Regular.ttf);
+}
+
+@font-face {
+  font-family: Barlow;
+  font-weight: 500;
+  src: url(../fonts/BarlowCondensed-Medium.ttf);
+}
+
+@font-face {
+  font-family: Barlow;
+  font-weight: 600;
+  src: url(../fonts/BarlowCondensed-SemiBold.ttf);
+}
+
+@font-face {
+  font-family: Barlow;
+  font-weight: 700;
+  src: url(../fonts/BarlowCondensed-Bold.ttf);
+}
+
+:root {
+  --night: #0d0517;
+  --panel: rgb(29 15 47 / 88%);
+  --control: #3a2459;
+  --control-hi: #4d3175;
+  --line: rgb(255 226 242 / 11%);
+
+  --text: #fff4fa;
+  --muted: #d0bddf;
+  --subtle: #a08cb6;
+
+  --pink: #ff4d92;
+  --ink: #2a0820;
+  --sunset: linear-gradient(100deg, #ff4d92, #ff7a63 55%, #ffb04f);
+  --ok: #45e6c4;
+  --warn: #ffc56b;
+  --danger: #ff7685;
+
+  --heavy: 400;
+  --title: Anton, "Microsoft YaHei UI", Impact, sans-serif;
+  --label: Barlow, "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --body: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+
+  --slant: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  --cut: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+}
+
+:root:lang(zh) {
+  --heavy: 700;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--text);
+  font: 14px/1.5 var(--body);
+  font-synthesis: none;
+  cursor: default;
+  user-select: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font: var(--heavy) 46px/1.05 var(--title);
+  text-transform: uppercase;
+}
+
+h2 {
+  font: var(--heavy) 23px/1.2 var(--title);
+  letter-spacing: 0.02em;
+}
+
+h3 {
+  font: 600 17.5px/1.25 var(--label);
+}
+
+ul {
+  list-style: none;
+}
+
+svg {
+  display: block;
+  flex: none;
+}
+
+button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--pink);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--control);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

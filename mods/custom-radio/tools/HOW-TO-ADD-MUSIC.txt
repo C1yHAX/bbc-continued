@@ -1,0 +1,45 @@
+CUSTOM RADIO
+
+Add stations
+  Double-click Edit-Radio-Stations.cmd. It adds YouTube playlists, web
+  radio and your own folders without editing any file.
+
+Your own music
+  1. Put MP3, FLAC, WAV, M4A, AAC or OGG files into a folder inside
+     custom-radios, for example custom-radios\Night Drive.
+  2. Every folder with music becomes a station.
+  3. An icon.png or icon.jpg in the folder becomes the station's picture.
+  OPUS and WMA files also need ffmpeg.exe in custom-radios\tools.
+  In stations.ini every station can have its own picture:
+     icon = https://example.com/logo.png
+     icon = icons\my-station.png
+
+YouTube playlists
+  1. Click "+ Add YouTube Playlist", enter a name and paste the link.
+  2. If the bar at the bottom says that the YouTube tools are missing,
+     click "Install YouTube Tools" once.
+  3. Click "Save All Changes". In a running game choose Pause >
+     Mod Settings > Custom Radio > Reload Stations.
+
+Spotify, a free account is enough
+  1. Start the desktop app or open.spotify.com in your browser.
+  2. Play a song once so that Windows knows about it. You can pause it
+     again.
+  3. Leave the app or the tab open and not muted.
+  4. Choose the Spotify station in the radio wheel. Title, volume and
+     pausing follow the game.
+  Free accounts can only skip as often as Spotify allows.
+
+Controller, while the radio wheel is open
+  LT / RT          previous / next track
+  X                play / pause
+  Right stick      click for 20, 40, 70 or 100 % volume
+
+Keyboard
+  Page Up / Down   next / previous track
+  Home / End       louder / quieter
+  F6               play / pause
+  [ / ]            switch between your own stations
+  Media keys work as well.
+
+Everything else is under Pause > Mod Settings > Custom Radio.

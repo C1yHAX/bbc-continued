@@ -1,0 +1,18 @@
+[package]
+name = "lucia-emotes"
+description = "Emote wheel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "lucia_emotes"
+crate-type = ["cdylib"]
+
+[dependencies]
+bbc-runtime.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+windows-sys.workspace = true

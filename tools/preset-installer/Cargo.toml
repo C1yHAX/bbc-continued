@@ -1,0 +1,19 @@
+[package]
+name = "preset-installer"
+description = "Installs body presets for Body Studio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "VI-Body-Preset-Installer"
+path = "src/main.rs"
+
+[dependencies]
+body-core.workspace = true
+eframe = { version = "0.36.2", default-features = false, features = ["accesskit", "default_fonts", "wgpu"] }
+flate2.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true

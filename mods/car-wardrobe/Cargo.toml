@@ -1,0 +1,16 @@
+[package]
+name = "car-wardrobe"
+description = "Opens the wardrobe at the trunk of a car"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "car_wardrobe"
+crate-type = ["cdylib"]
+
+[dependencies]
+bbc-runtime.workspace = true
+tracing.workspace = true
+windows-sys.workspace = true

@@ -1,0 +1,59 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "launcher", "loader", "mods/*", "payload", "tools/*"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/C1yHAX/bbc-continued"
+
+[workspace.dependencies]
+bbc-runtime = { path = "crates/runtime" }
+body-core = { path = "crates/body-core" }
+classic-mode = { path = "mods/classic-mode" }
+first-person = { path = "mods/first-person" }
+intimacy = { path = "mods/intimacy" }
+mod-settings = { path = "crates/mod-settings" }
+phone-art = { path = "crates/phone-art" }
+skin-patch = { path = "crates/skin-patch" }
+starter-settings = { path = "crates/starter-settings" }
+undress-wardrobe = { path = "mods/undress-wardrobe" }
+
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+rfd = "0.16"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+
+[workspace.dependencies.windows-sys]
+version = "0.61"
+features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
+    "Win32_Media_Multimedia",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_ProcessStatus",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Input",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Input_XboxController",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.release.package.bbc-mod-loader]
+opt-level = "s"

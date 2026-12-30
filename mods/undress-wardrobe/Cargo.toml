@@ -1,0 +1,12 @@
+[package]
+name = "undress-wardrobe"
+description = "Clothes wheel, character swap and wardrobe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bbc-runtime.workspace = true
+mod-settings.workspace = true
+tracing.workspace = true

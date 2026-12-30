@@ -1,0 +1,21 @@
+[package]
+name = "bbc-mods"
+description = "The main DLL: Mod Settings, Classic Mode, First Person, wardrobe and Intimacy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "bbc_mods"
+crate-type = ["cdylib"]
+
+[dependencies]
+bbc-runtime.workspace = true
+classic-mode.workspace = true
+first-person.workspace = true
+intimacy.workspace = true
+mod-settings.workspace = true
+tracing.workspace = true
+undress-wardrobe.workspace = true
+windows-sys.workspace = true

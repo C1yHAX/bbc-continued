@@ -1,0 +1,10 @@
+[package]
+name = "phone-art"
+description = "Optional phone pictures for Pester"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+sha2.workspace = true

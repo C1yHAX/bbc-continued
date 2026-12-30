@@ -1,0 +1,18 @@
+[package]
+name = "vi-body"
+description = "Body Studio: body shape, muscles and presets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "vi_body"
+crate-type = ["cdylib"]
+
+[dependencies]
+bbc-runtime.workspace = true
+body-core.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+windows-sys.workspace = true

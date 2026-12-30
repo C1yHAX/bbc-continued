@@ -1,0 +1,12 @@
+[package]
+name = "mod-settings"
+description = "Mod Settings page in the game's pause menu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bbc-runtime.workspace = true
+tracing.workspace = true
+windows-sys.workspace = true

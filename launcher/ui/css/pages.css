@@ -1,0 +1,252 @@
+#page {
+  position: fixed;
+  inset: 64px 0 0;
+  z-index: 2;
+  overflow: hidden auto;
+  scroll-padding: 20px 0 140px;
+  mask: linear-gradient(#000 calc(100% - 128px), transparent calc(100% - 96px));
+}
+
+body[data-page="home"] #page {
+  overflow: hidden;
+  mask: none;
+  pointer-events: none;
+}
+
+.enter > * {
+  animation: enter 0.3s ease-out;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+.content {
+  display: grid;
+  gap: 16px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 36px 140px;
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(10px, 3.8vh, 40px) 40px 26px;
+}
+
+.home button {
+  pointer-events: auto;
+}
+
+.home h1 {
+  max-width: 480px;
+  margin: clamp(8px, 2.2vh, 18px) 0 8px;
+  font-size: clamp(44px, 5.2vw, 76px);
+  line-height: 1.02;
+}
+
+.home > p {
+  max-width: 370px;
+  font-size: 15.5px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 27px;
+  padding: 0 17px;
+  background: rgb(66 40 100 / 82%);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  font: 600 14.5px/1 var(--label);
+}
+
+button.chip:hover {
+  background: var(--control-hi);
+}
+
+.chip.accent {
+  background: rgb(168 48 104 / 88%);
+}
+
+.dock {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.quick {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  height: 78px;
+  padding: 0 30px;
+  background: rgb(46 27 73 / 88%);
+  clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  text-align: left;
+}
+
+.quick:hover:enabled {
+  background: var(--control);
+}
+
+.quick.off {
+  color: var(--subtle);
+}
+
+.quick strong {
+  font: 700 18px/1.1 var(--label);
+}
+
+.quick small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(204px, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  justify-items: start;
+  height: 142px;
+  padding: 18px 20px;
+  background: var(--panel);
+  clip-path: var(--cut);
+  text-align: left;
+  transition: translate 0.15s, background 0.15s;
+}
+
+.tile:hover,
+.tile[aria-current] {
+  background: #3a2358;
+  translate: 0 -3px;
+}
+
+.tile svg {
+  color: #ff8fb8;
+}
+
+.tile .lamp {
+  position: absolute;
+  top: 28px;
+  right: 34px;
+}
+
+.tile strong {
+  font: 700 20px/1.15 var(--label);
+}
+
+.tile small {
+  color: var(--subtle);
+  font-size: 12.5px;
+}
+
+.sheet {
+  position: fixed;
+  inset: 64px 0 0 auto;
+  width: min(560px, 60vw);
+  overflow: hidden auto;
+  padding: 26px 32px 40px 36px;
+  background: linear-gradient(#ffb04f, #ff4d92) 0 0 / 4px 100% no-repeat #1c0f2d;
+  box-shadow: -40px 0 90px rgb(8 3 14 / 85%);
+}
+
+.sheet > p {
+  margin: 10px 0 14px;
+  color: var(--muted);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sheet-head h2 {
+  flex: 1;
+  font-size: 30px;
+}
+
+.square {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  background: none;
+  color: var(--muted);
+}
+
+.square:hover,
+.square:focus-visible {
+  background: var(--control);
+  color: var(--text);
+}
+
+body:has(.sheet) #page {
+  mask: none;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-head h1 {
+  flex: 1;
+}
+
+.keys .row {
+  padding: 7px 0;
+}
+
+.keybind {
+  min-width: 156px;
+  max-width: 240px;
+  min-height: 32px;
+  white-space: normal;
+}
+
+.keybind.waiting {
+  background: var(--pink);
+  color: #fff;
+}
+
+.news li {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.news li:first-child {
+  border-top: 0;
+}

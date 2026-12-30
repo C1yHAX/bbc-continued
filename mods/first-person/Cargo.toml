@@ -1,0 +1,13 @@
+[package]
+name = "first-person"
+description = "First-person camera on foot and in vehicles"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bbc-runtime.workspace = true
+mod-settings.workspace = true
+tracing.workspace = true
+windows-sys.workspace = true

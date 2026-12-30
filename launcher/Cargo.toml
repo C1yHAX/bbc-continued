@@ -1,0 +1,30 @@
+[package]
+name = "bbc-continued"
+description = "Installs BBC Continued, keeps it up to date and switches its mods on and off"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "BBC-Continued"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+phone-art.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+skin-patch.workspace = true
+starter-settings.workspace = true
+tauri = { version = "2", features = ["custom-protocol"] }
+ureq = "2"
+windows-sys.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"

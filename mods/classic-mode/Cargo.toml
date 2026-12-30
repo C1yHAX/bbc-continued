@@ -1,0 +1,13 @@
+[package]
+name = "classic-mode"
+description = "Free combat, stealing any car, killing anyone and keeping a good reputation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bbc-runtime.workspace = true
+mod-settings.workspace = true
+tracing.workspace = true
+windows-sys.workspace = true

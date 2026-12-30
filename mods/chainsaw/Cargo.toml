@@ -1,0 +1,15 @@
+[package]
+name = "chainsaw"
+description = "A chainsaw as a real weapon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+bbc-runtime.workspace = true
+tracing.workspace = true
+windows-sys.workspace = true

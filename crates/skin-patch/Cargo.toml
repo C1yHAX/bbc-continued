@@ -1,0 +1,12 @@
+[package]
+name = "skin-patch"
+description = "Optional skin texture patch for Mandy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+flate2.workspace = true
+sha2.workspace = true
+texture2ddecoder = "0.1.2"

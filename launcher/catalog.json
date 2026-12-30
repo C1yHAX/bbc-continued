@@ -1,0 +1,622 @@
+{
+  "version": "1.0.0",
+  "news": [
+    {
+      "en": "Classic Mode now works in showrooms, workshops, clubs and at races and events.",
+      "de": "Classic Mode funktioniert jetzt auch in Autohäusern, Werkstätten, Clubs, bei Rennen und Events.",
+      "zh": "经典模式现在在展厅、改装店、夜店、比赛和活动中同样有效。"
+    },
+    {
+      "en": "Armored vehicles stay locked. A new switch opens them if you want.",
+      "de": "Gepanzerte Fahrzeuge bleiben zu. Ein neuer Schalter öffnet sie, wenn du das möchtest.",
+      "zh": "装甲车辆保持锁定，如有需要可用新开关解锁。"
+    },
+    {
+      "en": "New launcher: install, update and set up everything in one place.",
+      "de": "Neuer Launcher: Installieren, Aktualisieren und Einstellen an einem Ort.",
+      "zh": "全新启动器：安装、更新和设置一站完成。"
+    },
+    {
+      "en": "One package for all ports: Vodka Continued, VODKA, LARP, Suspect, Mandy, Darner, Coroq and more.",
+      "de": "Ein Paket für alle Starter: Vodka Continued, VODKA, LARP, Suspect, Mandy, Darner, Coroq und weitere.",
+      "zh": "同一个安装包适用于所有启动程序：Vodka Continued、VODKA、LARP、Suspect、Mandy、Darner、Coroq 等。"
+    }
+  ],
+  "launcher": null,
+  "package": null,
+  "mods": [
+    {
+      "id": "classic-mode",
+      "name": "Classic Mode",
+      "tag": "gameplay",
+      "description": {
+        "en": "Play it the old-school way: weapons work everywhere, every car can be taken and nobody is protected by the story. Armored vehicles stay locked unless you allow it.",
+        "de": "Spiel wie früher: Waffen gehen überall, jedes Auto lässt sich klauen und niemand ist durch die Story geschützt. Gepanzerte Fahrzeuge bleiben zu, solange du es nicht erlaubst.",
+        "zh": "按老派方式游玩：武器随处可用，任何车辆都能偷，没有人受剧情保护。装甲车辆保持锁定，除非你允许。"
+      },
+      "switches": [
+        {
+          "key": "classic_mode.free_combat",
+          "label": {"en": "Free combat", "de": "Freier Kampf", "zh": "自由战斗"},
+          "help": {
+            "en": "Shops, clubs and other calm places no longer put your weapon away, and protected people can be hit.",
+            "de": "Läden, Clubs und andere ruhige Orte stecken deine Waffe nicht mehr weg, und geschützte Personen sind treffbar.",
+            "zh": "商店、夜店等平静区域不再收起武器，受保护的人物也可以被攻击。"
+          },
+          "on": false
+        },
+        {
+          "key": "classic_mode.steal_any_car",
+          "label": {"en": "Steal any car", "de": "Jedes Auto klauen", "zh": "偷取任意车辆"},
+          "help": {
+            "en": "Every car can be taken with the normal break-in, also in showrooms, workshops, races and events. Also active with Free combat.",
+            "de": "Jedes Auto lässt sich mit dem normalen Aufbrechen klauen, auch in Autohäusern, Werkstätten, bei Rennen und Events. Gilt auch mit „Freier Kampf“.",
+            "zh": "任何车辆都能用原版方式撬开，包括展厅、改装店、比赛和活动中的车辆。启用自由战斗时同样生效。"
+          },
+          "on": false
+        },
+        {
+          "key": "classic_mode.steal_armored",
+          "label": {"en": "Include armored vehicles", "de": "Auch gepanzerte Fahrzeuge", "zh": "包括装甲车辆"},
+          "help": {
+            "en": "Money transporters, armored police trucks and military armor can be broken into as well.",
+            "de": "Auch Geldtransporter, gepanzerte Polizeiwagen und Militärfahrzeuge lassen sich aufbrechen.",
+            "zh": "运钞车、警用装甲车和军用装甲车也可以撬开。"
+          },
+          "on": false,
+          "needs": ["classic_mode.steal_any_car", "classic_mode.free_combat"]
+        },
+        {
+          "key": "classic_mode.kill_essential",
+          "label": {"en": "Story characters can die", "de": "Auch wichtige Figuren", "zh": "剧情角色也会死亡"},
+          "help": {
+            "en": "The other protagonist, companions and story characters can be hurt and killed.",
+            "de": "Die andere Hauptfigur, Begleiter und Figuren der Story können verletzt und getötet werden.",
+            "zh": "另一名主角、同伴和剧情角色也会受伤并死亡。"
+          },
+          "on": false,
+          "needs": ["classic_mode.free_combat"]
+        },
+        {
+          "key": "classic_mode.kill_allies",
+          "label": {"en": "Mission allies too", "de": "Auch Verbündete", "zh": "任务盟友也算"},
+          "help": {
+            "en": "People on your side in a mission can be targeted.",
+            "de": "Auch wer in einer Mission auf deiner Seite steht, lässt sich angreifen.",
+            "zh": "任务中站在你一边的人也可以成为目标。"
+          },
+          "on": false,
+          "needs": ["classic_mode.free_combat"]
+        },
+        {
+          "key": "classic_mode.free_karma",
+          "label": {"en": "Free karma", "de": "Freies Karma", "zh": "自由因果"},
+          "help": {
+            "en": "What you do no longer costs reputation or hurts relationships.",
+            "de": "Was du tust, kostet keinen Ruf mehr und schadet keiner Beziehung.",
+            "zh": "你的行为不再损失声望或破坏关系。"
+          },
+          "on": false
+        },
+        {
+          "key": "classic_mode.reset_karma_positive",
+          "label": {"en": "Reset karma to the maximum", "de": "Karma auf Maximum setzen", "zh": "将因果重置为最高"},
+          "help": {
+            "en": "Sets reputation and the relationship of Jason and Lucia to the best value when a save is loaded.",
+            "de": "Setzt den Ruf und die Beziehung von Jason und Lucia beim Laden eines Spielstands auf den besten Wert.",
+            "zh": "载入存档时把声望以及 Jason 与 Lucia 的关系设为最佳值。"
+          },
+          "on": false
+        }
+      ]
+    },
+    {
+      "id": "first-person",
+      "name": "First Person",
+      "tag": "camera",
+      "description": {
+        "en": "A first-person camera on foot and in vehicles, added as the fourth camera view of the game.",
+        "de": "Eine Ego-Kamera zu Fuß und im Fahrzeug, als vierte Kameraansicht des Spiels.",
+        "zh": "步行与驾车均可使用的第一人称镜头，作为游戏的第四个镜头视角。"
+      },
+      "switches": [
+        {
+          "key": "first_person.enabled",
+          "label": {"en": "First-person view", "de": "Ego-Perspektive", "zh": "第一人称视角"},
+          "help": {
+            "en": "Switch with F4 or with the game's own camera button.",
+            "de": "Wechseln mit F4 oder mit der Kamerataste des Spiels.",
+            "zh": "按 F4 或使用游戏自带的镜头键切换。"
+          },
+          "on": false
+        }
+      ]
+    },
+    {
+      "id": "chainsaw",
+      "name": "Chainsaw",
+      "tag": "weapon",
+      "file": "chainsaw.dll",
+      "description": {
+        "en": "A gas chainsaw in the melee slot of the weapon wheel, with its own sounds and full controller support.",
+        "de": "Eine Benzinkettensäge im Nahkampf-Platz des Waffenrads, mit eigenen Geräuschen und voller Controller-Unterstützung.",
+        "zh": "武器轮盘近战栏位中的汽油电锯，拥有专属音效并完整支持手柄。"
+      },
+      "switches": [
+        {
+          "key": "chainsaw.on",
+          "label": {"en": "Chainsaw", "de": "Kettensäge", "zh": "电锯"},
+          "help": {
+            "en": "Hold attack to rev and saw. Hold aim as well for a wide sweep.",
+            "de": "Angriff halten zum Gasgeben und Sägen. Mit gehaltenem Zielen schwingst du im weiten Bogen.",
+            "zh": "按住攻击键轰油门并切割，同时按住瞄准键可大范围横扫。"
+          },
+          "on": true
+        },
+        {
+          "key": "chainsaw.auto_grant",
+          "label": {"en": "Always in the weapon wheel", "de": "Immer im Waffenrad", "zh": "始终在武器轮盘中"},
+          "help": {
+            "en": "Adds the chainsaw as soon as the game has loaded.",
+            "de": "Legt die Kettensäge ins Waffenrad, sobald das Spiel geladen ist.",
+            "zh": "游戏载入后立即加入电锯。"
+          },
+          "on": true,
+          "needs": ["chainsaw.on"]
+        },
+        {
+          "key": "chainsaw.vfx",
+          "label": {"en": "Blood and sparks", "de": "Blut und Funken", "zh": "血液与火花"},
+          "help": {
+            "en": "Blood, sparks on metal and exhaust smoke.",
+            "de": "Blut, Funken auf Metall und Auspuffrauch.",
+            "zh": "血液、金属火花和排气烟雾。"
+          },
+          "on": true,
+          "needs": ["chainsaw.on"]
+        },
+        {
+          "key": "chainsaw.rumble",
+          "label": {"en": "Controller vibration", "de": "Controller-Vibration", "zh": "手柄震动"},
+          "help": {
+            "en": "Vibrates while revving and sawing.",
+            "de": "Vibriert beim Gasgeben und Sägen.",
+            "zh": "轰油门和切割时震动。"
+          },
+          "on": true,
+          "needs": ["chainsaw.on"]
+        },
+        {
+          "key": "chainsaw.ds_triggers",
+          "label": {"en": "DualSense triggers", "de": "DualSense-Trigger", "zh": "DualSense 自适应扳机"},
+          "help": {
+            "en": "Adaptive triggers on a PlayStation 5 controller.",
+            "de": "Adaptive Trigger am PlayStation-5-Controller.",
+            "zh": "在 PlayStation 5 手柄上启用自适应扳机。"
+          },
+          "on": true,
+          "needs": ["chainsaw.on"]
+        }
+      ]
+    },
+    {
+      "id": "custom-radio",
+      "name": "Custom Radio",
+      "tag": "audio",
+      "file": "custom_radio.dll",
+      "description": {
+        "en": "Spotify, YouTube and your own music as stations in the radio wheel, on the phone and on radios in the world. Spotify works without a paid account.",
+        "de": "Spotify, YouTube und deine eigene Musik als Sender im Radio-Rad, auf dem Handy und an Radios in der Welt. Spotify geht auch ohne bezahltes Konto.",
+        "zh": "把 Spotify、YouTube 和你自己的音乐作为电台加入电台轮盘、手机和游戏世界中的收音机。Spotify 无需付费账户。"
+      },
+      "switches": [
+        {
+          "key": "custom_radio.on",
+          "label": {"en": "Your own stations", "de": "Eigene Sender", "zh": "自定义电台"},
+          "help": {
+            "en": "Shows your stations in the radio wheel and on the phone.",
+            "de": "Zeigt deine Sender im Radio-Rad und auf dem Handy.",
+            "zh": "在电台轮盘和手机中显示你的电台。"
+          },
+          "on": true
+        }
+      ]
+    },
+    {
+      "id": "undress-wardrobe",
+      "name": "Wardrobe and Character Swap",
+      "tag": "wardrobe",
+      "description": {
+        "en": "Put single pieces of clothing on or off in the loadout wheel and play Lucia as Mandy or Vicki.",
+        "de": "Einzelne Kleidungsstücke im Ausrüstungsrad an- und ausziehen und Lucia als Mandy oder Vicki spielen.",
+        "zh": "在装备轮盘中穿脱单件衣物，并让 Lucia 以 Mandy 或 Vicki 的形象游玩。"
+      },
+      "switches": [
+        {
+          "key": "undress.on",
+          "label": {"en": "Clothes in the loadout wheel", "de": "Kleidung im Ausrüstungsrad", "zh": "装备轮盘中的服装页"},
+          "help": {
+            "en": "Adds a clothes tab next to weapons and items.",
+            "de": "Ein Reiter für Kleidung neben Waffen und Gegenständen.",
+            "zh": "在武器和物品旁新增服装标签页。"
+          },
+          "on": true
+        },
+        {
+          "key": "wardrobe.mv_tab",
+          "label": {
+            "en": "Outfits of Mandy and Vicki",
+            "de": "Outfits von Mandy und Vicki",
+            "zh": "Mandy 与 Vicki 的服装"
+          },
+          "help": {
+            "en": "33 outfits and pieces to combine in the safehouse wardrobe.",
+            "de": "33 Outfits und Teile zum Kombinieren im Kleiderschrank.",
+            "zh": "安全屋衣柜中可混搭的 33 套服装和单品。"
+          },
+          "on": true
+        }
+      ]
+    },
+    {
+      "id": "car-wardrobe",
+      "name": "Trunk Wardrobe",
+      "tag": "wardrobe",
+      "file": "car_wardrobe.dll",
+      "description": {
+        "en": "Opens the safehouse wardrobe at the back of your car.",
+        "de": "Öffnet den Kleiderschrank aus dem Unterschlupf am Heck deines Autos.",
+        "zh": "在车尾打开安全屋衣柜。"
+      },
+      "switches": [
+        {
+          "key": "car_wardrobe.enabled",
+          "label": {"en": "Wardrobe in the trunk", "de": "Kleiderschrank im Kofferraum", "zh": "后备箱衣柜"},
+          "help": {
+            "en": "Shows a prompt behind your own car or the last one you drove.",
+            "de": "Zeigt einen Hinweis hinter deinem eigenen oder zuletzt gefahrenen Auto.",
+            "zh": "在你的个人载具或最后驾驶的车辆后方显示提示。"
+          },
+          "on": true
+        }
+      ]
+    },
+    {
+      "id": "salon-plus",
+      "name": "Salon Plus",
+      "tag": "wardrobe",
+      "file": "salon_plus.dll",
+      "description": {
+        "en": "Keeps hairstyle, beard and make-up when you sleep, shower or change, and offers every style at every salon.",
+        "de": "Behält Frisur, Bart und Make-up, wenn du schläfst, duschst oder dich umziehst, und bietet jeden Stil in jedem Salon an.",
+        "zh": "睡觉、洗澡或换装后保留发型、胡须和妆容，并在每家沙龙提供全部造型。"
+      },
+      "switches": [
+        {
+          "key": "salon_plus.retain",
+          "label": {"en": "Keep hair and make-up", "de": "Frisur und Make-up behalten", "zh": "保留发型与妆容"},
+          "help": {
+            "en": "Restores your look after sleeping, showering and changing.",
+            "de": "Stellt deinen Look nach dem Schlafen, Duschen und Umziehen wieder her.",
+            "zh": "睡觉、洗澡和换装后恢复你的造型。"
+          },
+          "on": true
+        },
+        {
+          "key": "salon_plus.all_salons",
+          "label": {"en": "All styles everywhere", "de": "Alle Stile überall", "zh": "每家沙龙提供全部造型"},
+          "help": {
+            "en": "Every salon and barbershop offers all hairstyles, colors, make-up and beards.",
+            "de": "Jeder Salon und Friseur bietet alle Frisuren, Farben, Make-ups und Bärte an.",
+            "zh": "每家沙龙和理发店都提供全部发型、颜色、妆容和胡须。"
+          },
+          "on": true
+        }
+      ]
+    },
+    {
+      "id": "lucia-emotes",
+      "name": "Lucia Emotes",
+      "tag": "emotes",
+      "file": "lucia_emotes.dll",
+      "description": {
+        "en": "An emotes tab in the loadout wheel with dances, poses and moods for Lucia.",
+        "de": "Ein Emote-Reiter im Ausrüstungsrad mit Tänzen, Posen und Stimmungen für Lucia.",
+        "zh": "在装备轮盘中加入表情标签页，为 Lucia 提供舞蹈、姿势和神情。"
+      },
+      "switches": [
+        {
+          "key": "lucia_emotes.enabled",
+          "label": {"en": "Emotes in the loadout wheel", "de": "Emotes im Ausrüstungsrad", "zh": "装备轮盘中的表情页"},
+          "help": {
+            "en": "For Lucia and the characters you swap her with.",
+            "de": "Für Lucia und die Figuren, gegen die du sie tauschst.",
+            "zh": "适用于 Lucia 及其替换角色。"
+          },
+          "on": true
+        },
+        {
+          "key": "lucia_emotes.expressions",
+          "label": {"en": "Facial expressions", "de": "Gesichtsausdrücke", "zh": "面部表情"},
+          "help": {
+            "en": "Plays a matching expression with each emote.",
+            "de": "Spielt zu jedem Emote einen passenden Gesichtsausdruck.",
+            "zh": "为每个表情动作配上合适的神情。"
+          },
+          "on": true,
+          "needs": ["lucia_emotes.enabled"]
+        },
+        {
+          "key": "lucia_emotes.move_to_cancel",
+          "label": {"en": "Moving ends the emote", "de": "Bewegen beendet das Emote", "zh": "移动即结束表情"},
+          "help": {
+            "en": "Walking away stops the current emote.",
+            "de": "Sobald du losläufst, endet das laufende Emote.",
+            "zh": "开始走动时停止当前表情。"
+          },
+          "on": true,
+          "needs": ["lucia_emotes.enabled"]
+        },
+        {
+          "key": "lucia_emotes.panim_jiggle",
+          "label": {"en": "Body physics in poses", "de": "Körperphysik bei Posen", "zh": "姿势中的身体物理"},
+          "help": {
+            "en": "Soft-body movement during custom poses.",
+            "de": "Weiche Körperbewegung bei eigenen Posen.",
+            "zh": "自定义姿势中的柔体动态。"
+          },
+          "on": true,
+          "needs": ["lucia_emotes.enabled"]
+        }
+      ]
+    },
+    {
+      "id": "vi-body",
+      "name": "Body Studio",
+      "tag": "body",
+      "file": "vi_body.dll",
+      "description": {
+        "en": "Shape body and face in the wardrobe with a live preview, save presets and give them to other characters.",
+        "de": "Körper und Gesicht im Kleiderschrank mit Live-Vorschau formen, Vorlagen speichern und an andere Figuren vergeben.",
+        "zh": "在衣柜中实时预览并塑造身材与面部，保存预设并应用到其他角色。"
+      },
+      "switches": [
+        {
+          "key": "vi_body.enabled",
+          "label": {"en": "Body Studio", "de": "Body Studio", "zh": "身材工作室"},
+          "help": {
+            "en": "Adds the Body Studio tab to the wardrobe.",
+            "de": "Fügt dem Kleiderschrank den Reiter „Body Studio“ hinzu.",
+            "zh": "在衣柜中加入身材工作室标签页。"
+          },
+          "on": true
+        },
+        {
+          "key": "vi_body.jason_body",
+          "label": {"en": "Body presets for Jason", "de": "Körpervorlagen für Jason", "zh": "Jason 的身材预设"},
+          "help": {
+            "en": "Off keeps his muscles from the game. Face changes still apply.",
+            "de": "Aus behält seine Muskeln aus dem Spiel. Änderungen am Gesicht gelten trotzdem.",
+            "zh": "关闭后保留游戏中的肌肉水平，面部修改仍然有效。"
+          },
+          "on": true,
+          "needs": ["vi_body.enabled"]
+        },
+        {
+          "key": "vi_body.npcs",
+          "label": {"en": "Presets for other characters", "de": "Vorlagen für andere Figuren", "zh": "其他角色的预设"},
+          "help": {
+            "en": "Also applies assigned presets to characters in the world and in cutscenes.",
+            "de": "Wendet zugewiesene Vorlagen auch auf Figuren in der Welt und in Zwischensequenzen an.",
+            "zh": "将已分配的预设应用到世界和过场动画中的角色。"
+          },
+          "on": true,
+          "needs": ["vi_body.enabled"]
+        },
+        {
+          "key": "vi_body.obody.on",
+          "label": {"en": "Quick menu in the street", "de": "Schnellmenü auf der Straße", "zh": "街头快捷菜单"},
+          "help": {
+            "en": "Look at a character and press O, or LB and D-pad down, to choose a preset.",
+            "de": "Figur ansehen und O drücken, oder LB und Steuerkreuz runter, um eine Vorlage zu wählen.",
+            "zh": "注视角色并按 O，或 LB 加十字键下，选择预设。"
+          },
+          "on": true,
+          "needs": ["vi_body.enabled"]
+        },
+        {
+          "key": "vi_body.obody.autodist",
+          "label": {"en": "Random presets in the world", "de": "Zufällige Vorlagen in der Welt", "zh": "世界随机预设"},
+          "help": {
+            "en": "Gives passers-by a random preset.",
+            "de": "Gibt Passanten eine zufällige Vorlage.",
+            "zh": "为路人随机分配预设。"
+          },
+          "on": false,
+          "needs": ["vi_body.enabled"]
+        }
+      ]
+    },
+    {
+      "id": "intimacy",
+      "name": "Intimacy",
+      "tag": "adult",
+      "adult": true,
+      "description": {
+        "en": "Optional scenes for adults. Off by default: nothing of it appears in the game until you turn it on.",
+        "de": "Optionale Szenen für Erwachsene. Standardmäßig aus: Solange du es nicht einschaltest, taucht nichts davon im Spiel auf.",
+        "zh": "可选的成人场景。默认关闭：开启之前，游戏中不会出现任何相关内容。"
+      },
+      "switches": [
+        {
+          "key": "intimacy.enabled",
+          "label": {"en": "Scenes for adults", "de": "Szenen für Erwachsene", "zh": "成人场景"},
+          "help": {
+            "en": "Main switch for everything below.",
+            "de": "Hauptschalter für alles darunter.",
+            "zh": "以下所有内容的总开关。"
+          },
+          "on": false
+        },
+        {
+          "key": "intimacy.mandy_sink",
+          "label": {"en": "Mandy after “Pipework”", "de": "Mandy nach „Pipework“", "zh": "“Pipework”之后的 Mandy"},
+          "help": {
+            "en": "Adds a choice to stay with her at the end of the mission.",
+            "de": "Bietet am Ende der Mission an, bei ihr zu bleiben.",
+            "zh": "在任务结束时可以选择留下。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.mandy_bootycall",
+          "label": {"en": "Mandy in the contacts", "de": "Mandy in den Kontakten", "zh": "联系人中的 Mandy"},
+          "help": {
+            "en": "Text her from Jason's phone after the mission.",
+            "de": "Nach der Mission lässt sie sich über Jasons Handy anschreiben.",
+            "zh": "任务之后可用 Jason 的手机给她发消息。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.partner_prompts",
+          "label": {
+            "en": "Prompts for Jason and Lucia",
+            "de": "Hinweise für Jason und Lucia",
+            "zh": "Jason 与 Lucia 的提示"
+          },
+          "help": {
+            "en": "Shows prompts when the two are close to each other.",
+            "de": "Zeigt Hinweise, wenn die beiden beieinander sind.",
+            "zh": "两人靠近时显示提示。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.strangers",
+          "label": {"en": "Strangers app", "de": "App „Strangers“", "zh": "Strangers 应用"},
+          "help": {
+            "en": "Saves people Jason has met as contacts, with a picture taken from the game window. Stored only on this PC.",
+            "de": "Speichert Leute, die Jason getroffen hat, als Kontakte mit einem Bild aus dem Spielfenster. Bleibt nur auf diesem PC.",
+            "zh": "把 Jason 认识的人存为联系人，并附上游戏窗口截图，仅保存在本机。"
+          },
+          "on": false,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.ambient_propositions",
+          "label": {"en": "People approach you", "de": "Leute sprechen dich an", "zh": "路人主动搭话"},
+          "help": {
+            "en": "Characters in clubs and on the street can start a conversation.",
+            "de": "Figuren in Clubs und auf der Straße können ein Gespräch beginnen.",
+            "zh": "夜店和街头的角色会主动开始对话。"
+          },
+          "on": false,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.strip_club_job",
+          "label": {"en": "Club job for Lucia", "de": "Clubjob für Lucia", "zh": "Lucia 的夜店工作"},
+          "help": {
+            "en": "Start a shift at Jack of Hearts, Delights Cabaret or NINE1NINE.",
+            "de": "Beginne eine Schicht im Jack of Hearts, Delights Cabaret oder NINE1NINE.",
+            "zh": "在 Jack of Hearts、Delights Cabaret 或 NINE1NINE 开始轮班。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.club_happy_ending",
+          "label": {"en": "Private offers for Jason", "de": "Private Angebote für Jason", "zh": "Jason 的私人邀请"},
+          "help": {
+            "en": "Offers in the VIP area of the clubs.",
+            "de": "Angebote im VIP-Bereich der Clubs.",
+            "zh": "夜店 VIP 区的邀请。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.auto_undress",
+          "label": {"en": "Undress automatically", "de": "Automatisch umziehen", "zh": "自动更衣"},
+          "help": {
+            "en": "Changes clothes for a scene and puts them back on afterwards.",
+            "de": "Wechselt die Kleidung für eine Szene und zieht sie danach wieder an.",
+            "zh": "场景开始时更衣，结束后恢复。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.erect_pose",
+          "label": {"en": "Body adjustment for Jason", "de": "Körperanpassung für Jason", "zh": "Jason 的身体调整"},
+          "help": {
+            "en": "Can be adjusted during a scene with numpad 1 and 3.",
+            "de": "In einer Szene mit Numpad 1 und 3 anpassbar.",
+            "zh": "场景中可用小键盘 1 和 3 调整。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.breast_physics",
+          "label": {"en": "Upper body physics", "de": "Physik Oberkörper", "zh": "上身物理"},
+          "help": {
+            "en": "Soft-body movement during scenes.",
+            "de": "Weiche Körperbewegung in Szenen.",
+            "zh": "场景中的柔体动态。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.butt_physics",
+          "label": {"en": "Lower body physics", "de": "Physik Unterkörper", "zh": "下身物理"},
+          "help": {
+            "en": "Soft-body movement during scenes.",
+            "de": "Weiche Körperbewegung in Szenen.",
+            "zh": "场景中的柔体动态。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.free_scene_movement",
+          "label": {"en": "Move scenes freely", "de": "Szenen frei verschieben", "zh": "自由移动场景"},
+          "help": {
+            "en": "Lets you move a scene through walls and furniture.",
+            "de": "Eine Szene lässt sich auch durch Wände und Möbel schieben.",
+            "zh": "允许场景穿过墙壁和家具移动。"
+          },
+          "on": false,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.scene_camera",
+          "label": {"en": "Scene camera", "de": "Szenenkamera", "zh": "场景镜头"},
+          "help": {
+            "en": "Switch between free camera, first person and close-up.",
+            "de": "Wechsel zwischen freier Kamera, Ego-Sicht und Nahaufnahme.",
+            "zh": "在自由镜头、第一人称和特写之间切换。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        },
+        {
+          "key": "intimacy.scene_toasts",
+          "label": {"en": "Messages during scenes", "de": "Meldungen in Szenen", "zh": "场景消息"},
+          "help": {
+            "en": "Shows a short message when something changes.",
+            "de": "Zeigt eine kurze Meldung, wenn sich etwas ändert.",
+            "zh": "发生变化时显示简短消息。"
+          },
+          "on": true,
+          "needs": ["intimacy.enabled"]
+        }
+      ]
+    }
+  ]
+}
