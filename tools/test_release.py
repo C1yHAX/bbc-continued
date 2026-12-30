@@ -1,21 +1,21 @@
 """Exercise the release packager without a Rust build."""
 
 import hashlib
-import importlib.util
 import json
+import runpy
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
-spec = importlib.util.spec_from_file_location("make_release", Path(__file__).with_name("make-release.py"))
-release = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(release)
+# Loading the script directly avoids a tools/__pycache__ directory, which
+# Cargo would treat as a crate because the workspace includes tools/*.
+release = runpy.run_path(str(Path(__file__).with_name("make-release.py")))
 
 
 def build_mods(build):
     build.mkdir()
-    for name in [*release.PLUGINS, "xinput1_4"]:
+    for name in [*release["PLUGINS"], "xinput1_4"]:
         (build / f"{name}.dll").write_bytes(name.encode())
     (build / "VI-Body-Preset-Installer.exe").write_bytes(b"preset installer")
 
@@ -28,7 +28,7 @@ class ReleaseTest(unittest.TestCase):
             out.mkdir()
             (out / "BBC-Continued.exe").write_bytes(b"old launcher")
             with self.assertRaises(FileNotFoundError):
-                release.package_release(build, out)
+                release["package_release"](build, out)
             self.assertFalse(list(out.glob("*.zip")))
 
     def test_all_in_one_package(self):
@@ -37,7 +37,7 @@ class ReleaseTest(unittest.TestCase):
             build_mods(build)
             (build / "BBC-Continued.exe").write_bytes(b"launcher from this build")
 
-            release.package_release(build, out)
+            release["package_release"](build, out)
             catalog_file = out / "catalog.json"
             catalog = json.loads(catalog_file.read_text(encoding="utf-8"))
             version = catalog["version"]
