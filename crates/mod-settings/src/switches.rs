@@ -408,7 +408,7 @@ fn entries(text: &str) -> impl Iterator<Item = (&str, &str)> {
 }
 
 fn saved_raw_value(key: &str) -> Option<String> {
-    let text = std::fs::read_to_string(file()).ok()?;
+    let text = text_file::read(&file()).ok()??;
     entries(&text).find(|(k, _)| *k == key).map(|(_, value)| value.to_owned())
 }
 
@@ -475,8 +475,8 @@ fn start_saver() {
                 drop(dirty);
                 std::thread::sleep(std::time::Duration::from_millis(300));
                 let path = file();
-                let saved = std::fs::read_to_string(&path).unwrap_or_default();
-                if let Err(e) = std::fs::write(&path, text(&saved)) {
+                let saved = text_file::read(&path).map(Option::unwrap_or_default);
+                if let Err(e) = saved.and_then(|saved| std::fs::write(&path, text(&saved))) {
                     tracing::warn!("{} not saved: {e}", path.display());
                 }
             }

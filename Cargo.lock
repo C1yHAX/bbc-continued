@@ -534,6 +534,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tempfile",
+ "text-file",
  "ureq",
  "windows-sys 0.61.2",
  "zip",
@@ -1200,6 +1201,7 @@ dependencies = [
  "image",
  "rubato",
  "symphonia",
+ "text-file",
  "tracing",
  "windows",
  "windows-core",
@@ -2658,6 +2660,7 @@ dependencies = [
  "bbc-runtime",
  "mod-settings",
  "starter-settings",
+ "text-file",
  "tracing",
  "windows",
  "windows-sys 0.61.2",
@@ -3081,6 +3084,7 @@ name = "mod-settings"
 version = "1.0.1"
 dependencies = [
  "bbc-runtime",
+ "text-file",
  "tracing",
  "windows-sys 0.61.2",
 ]
@@ -5552,6 +5556,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "06794f8f6c5c898b3275aebefa6b8a1cb24cd2c6c79397ab15774837a0bc5755"
 dependencies = [
  "winapi-util",
+]
+
+[[package]]
+name = "text-file"
+version = "1.0.1"
+dependencies = [
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

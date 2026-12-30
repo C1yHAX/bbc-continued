@@ -10,6 +10,7 @@ repository.workspace = true
 bbc-runtime.workspace = true
 mod-settings.workspace = true
 starter-settings.workspace = true
+text-file.workspace = true
 tracing.workspace = true
 windows-sys.workspace = true
 

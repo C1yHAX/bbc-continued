@@ -56,26 +56,8 @@ pub fn write_atomic(path: &Path, content: &[u8]) -> Result<(), String> {
     })
 }
 
-/// The text of a file that the player may have edited, in any encoding. `None` if there is no such file.
 pub fn read_text(path: &Path) -> Result<Option<String>, String> {
-    match fs::read(path) {
-        Ok(bytes) => Ok(Some(decode(bytes))),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(format!("Could not read {}: {e}", path.display())),
-    }
-}
-
-fn decode(bytes: Vec<u8>) -> String {
-    let wide = |unit: fn([u8; 2]) -> u16| {
-        let units: Vec<u16> = bytes[2..].chunks_exact(2).map(|pair| unit([pair[0], pair[1]])).collect();
-        String::from_utf16_lossy(&units)
-    };
-    match bytes.as_slice() {
-        [0xff, 0xfe, ..] => wide(u16::from_le_bytes),
-        [0xfe, 0xff, ..] => wide(u16::from_be_bytes),
-        [0xef, 0xbb, 0xbf, rest @ ..] => decode(rest.to_vec()),
-        _ => String::from_utf8(bytes).unwrap_or_else(|e| e.into_bytes().into_iter().map(char::from).collect()),
-    }
+    text_file::read(path).map_err(|e| format!("Could not read {}: {e}", path.display()))
 }
 
 /// Rejects names that would leave the folder they are unpacked into.

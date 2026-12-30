@@ -961,7 +961,7 @@ fn running_in_larp() -> bool {
 
 fn load_kbm_icon_map() -> (KbmIconMap, Option<PathBuf>, Option<SystemTime>) {
     if let Some(path) = starter::bindings()
-        && let Ok(text) = fs::read_to_string(&path)
+        && let Ok(Some(text)) = text_file::read(&path)
     {
         let mtime = fs::metadata(&path).and_then(|m| m.modified()).ok();
         let map = KbmIconMap::parse_bindings_ini(&text);
@@ -1047,8 +1047,9 @@ pub fn init() {
     g.bindings_ini_path = b_path;
     g.bindings_ini_mtime = b_mtime;
     let path = ini_path();
-    if let Ok(text) = fs::read_to_string(&path) {
-        g.bindings = Bindings::parse_ini(&text);
+    let saved = text_file::read(&path);
+    if let Ok(Some(text)) = &saved {
+        g.bindings = Bindings::parse_ini(text);
         let icon_map = g.icon_map;
         if sanitize_crib_kb_binds(&mut g.bindings, &icon_map) {
             save_locked(&mut g);
@@ -1065,7 +1066,7 @@ pub fn init() {
         let initial_preset = if running_in_larp() { Preset::Default } else { Preset::VodkaSafe };
         g.bindings = Bindings::for_preset(initial_preset);
         let text = g.bindings.to_ini();
-        if write_ini_atomic(&path, &text).is_ok() {
+        if saved.is_ok() && write_ini_atomic(&path, &text).is_ok() {
             g.last_mtime = fs::metadata(&path).and_then(|m| m.modified()).ok();
             tracing::info!("intimacy: wrote default keybinds ({}) to {}", initial_preset.id(), path.display());
         }
@@ -1086,7 +1087,7 @@ pub fn current() -> Bindings {
         if let Some(ref bpath) = g.bindings_ini_path.clone()
             && let Ok(mtime) = fs::metadata(bpath).and_then(|m| m.modified())
             && g.bindings_ini_mtime != Some(mtime)
-            && let Ok(text) = fs::read_to_string(bpath)
+            && let Ok(Some(text)) = text_file::read_now(bpath)
         {
             g.icon_map = KbmIconMap::parse_bindings_ini(&text);
             g.bindings_ini_mtime = Some(mtime);
@@ -1095,7 +1096,7 @@ pub fn current() -> Bindings {
         let path = ini_path();
         if let Ok(mtime) = fs::metadata(&path).and_then(|m| m.modified())
             && g.last_mtime != Some(mtime)
-            && let Ok(text) = fs::read_to_string(&path)
+            && let Ok(Some(text)) = text_file::read_now(&path)
         {
             g.bindings = Bindings::parse_ini(&text);
             let icon_map = g.icon_map;

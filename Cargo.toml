@@ -18,6 +18,7 @@ mod-settings = { path = "crates/mod-settings" }
 phone-art = { path = "crates/phone-art" }
 skin-patch = { path = "crates/skin-patch" }
 starter-settings = { path = "crates/starter-settings" }
+text-file = { path = "crates/text-file" }
 undress-wardrobe = { path = "mods/undress-wardrobe" }
 
 flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
@@ -32,6 +33,7 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["f
 version = "0.61"
 features = [
     "Win32_Foundation",
+    "Win32_Globalization",
     "Win32_Graphics_Gdi",
     "Win32_Media_Audio",
     "Win32_Media_Multimedia",

@@ -32,7 +32,7 @@ pub(super) fn init(base: usize) {
             return;
         }
     }
-    let ini = starter::file("controls.ini").and_then(|file| std::fs::read_to_string(file).ok()).unwrap_or_default();
+    let ini = starter::file("controls.ini").and_then(|file| text_file::read(&file).ok()?).unwrap_or_default();
     let _ = AIM_KEYS.set(aim_keys(&ini));
 }
 

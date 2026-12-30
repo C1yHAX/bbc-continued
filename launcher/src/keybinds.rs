@@ -1,5 +1,4 @@
 use std::collections::BTreeMap;
-use std::fs;
 
 use serde::Serialize;
 
@@ -135,9 +134,18 @@ fn ini(host: &Host) -> std::path::PathBuf {
     host.settings().join("intimacy-keys.ini")
 }
 
+/// For showing them. While the file cannot be read, these are the presets.
 pub fn read(host: &Host) -> Keybinds {
+    load(host).unwrap_or_else(|_| parse(host, None))
+}
+
+fn load(host: &Host) -> Result<Keybinds, String> {
+    Ok(parse(host, files::read_text(&ini(host))?))
+}
+
+fn parse(host: &Host, saved: Option<String>) -> Keybinds {
     let fallback = if host.is_larp() { "default" } else { "vodka_safe" };
-    let text = files::read_text(&ini(host)).ok().flatten().unwrap_or_else(|| format!("preset = {fallback}"));
+    let text = saved.unwrap_or_else(|| format!("preset = {fallback}"));
     let values: Binds = text
         .lines()
         .filter(|line| !line.trim_start().starts_with([';', '#']))
@@ -176,7 +184,7 @@ fn write(host: &Host, binds: &Keybinds) -> Result<(), String> {
 }
 
 pub fn set(host: &Host, action: &str, bind: &str) -> Result<(), String> {
-    let mut binds = read(host);
+    let mut binds = load(host)?;
     let bind = if bind.trim().is_empty() { "None" } else { bind.trim() };
     if PROMPTS.contains(&action) && bind != "None" {
         let known = |part: &str| binds.prompt_keys.iter().any(|key| key.eq_ignore_ascii_case(part));
@@ -190,7 +198,7 @@ pub fn set(host: &Host, action: &str, bind: &str) -> Result<(), String> {
 }
 
 pub fn use_preset(host: &Host, name: &str) -> Result<(), String> {
-    let mut binds = read(host);
+    let mut binds = load(host)?;
     match name {
         "standard" | "swapped" => binds.pad = pad_preset(name),
         name if KEY_PRESETS.contains(&name) => binds.keys = key_preset(name),
@@ -208,7 +216,7 @@ fn prompt_keys(host: &Host) -> Vec<String> {
         ["F", "Space", "Shift", "R", "Tab", "Q", "RMB", "LMB", "Ctrl", "C", "E", "Up", "Down", "Left", "V"]
     };
     let mut keys: Vec<Option<String>> = defaults.map(|key| Some(key.to_owned())).into();
-    let text = fs::read_to_string(host.home.join("bindings.ini")).unwrap_or_default();
+    let text = files::read_text(&host.home.join("bindings.ini")).ok().flatten().unwrap_or_default();
     for (button, value) in text.lines().filter_map(|line| line.split_once('=')) {
         let button = button.trim().to_ascii_lowercase();
         if let Some(slot) = BUTTONS.iter().position(|b| *b == button) {
@@ -253,6 +261,10 @@ fn key_name(raw: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::time::Duration;
+    use std::{fs, thread};
+
     use super::*;
     use crate::host::tests::fake;
 
@@ -274,5 +286,34 @@ mod tests {
         assert_eq!((binds.keys["next_stage"].as_str(), binds.pad["pad_end_scene"].as_str()), ("Alt+WheelUp", "None"));
         assert!(set(&host, "spend_time", "F9").is_err());
         set(&host, "spend_time", "Ctrl+E").unwrap();
+    }
+
+    #[test]
+    fn a_file_that_is_locked_for_a_moment_keeps_the_other_keys() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = fake(dir.path(), &["vodka-continued.exe"]);
+        set(&host, "next_stage", "K").unwrap();
+        let lock = fs::OpenOptions::new().read(true).share_mode(0).open(ini(&host)).unwrap();
+        let freed = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(300));
+            drop(lock);
+        });
+        set(&host, "prev_stage", "J").unwrap();
+        freed.join().unwrap();
+        let keys = read(&host).keys;
+        assert_eq!((keys["next_stage"].as_str(), keys["prev_stage"].as_str()), ("K", "J"));
+    }
+
+    #[test]
+    fn prompt_keys_are_read_in_any_encoding() {
+        let dir = tempfile::tempdir().unwrap();
+        let host = fake(dir.path(), &["vodka-continued.exe"]);
+        let plain = "; mine\r\nx = P\r\n";
+        fs::write(host.home.join("bindings.ini"), plain).unwrap();
+        let expected = read(&host).prompt_keys;
+        assert!(expected.contains(&"P".to_owned()), "{expected:?}");
+        fs::write(host.home.join("bindings.ini"), plain.replace("mine", "f\u{fc}r").chars().map(|c| c as u8).collect::<Vec<_>>())
+            .unwrap();
+        assert_eq!(read(&host).prompt_keys, expected);
     }
 }

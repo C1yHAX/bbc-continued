@@ -167,7 +167,7 @@ pub fn load_config(dir: &Path) -> RadioConfig {
     let mut cfg = RadioConfig { root_dir: dir.to_path_buf(), stations: Vec::new(), ..RadioConfig::default() };
 
     let ini_path = dir.join("stations.ini");
-    let text = std::fs::read_to_string(&ini_path).unwrap_or_default();
+    let text = text_file::read(&ini_path).ok().flatten().unwrap_or_default();
 
     struct RawStation {
         id: String,
@@ -378,6 +378,17 @@ pub fn parse_track_filename(path: &Path) -> (String, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stations_in_an_old_encoding_are_found() {
+        let dir = std::env::temp_dir().join(format!("radio-encoding-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let text = b"[station.mine]\r\nname = K\xf6ln\r\ntype = youtube\r\nurl = https://www.youtube.com/playlist?list=1\r\n";
+        std::fs::write(dir.join("stations.ini"), text).unwrap();
+        let found: Vec<String> = load_config(&dir).stations.into_iter().map(|station| station.id).collect();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(found.iter().any(|id| id == "mine"), "{found:?}");
+    }
 
     #[test]
     fn spotify_station_is_only_added_to_a_blank_ini() {

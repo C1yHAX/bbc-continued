@@ -8,5 +8,6 @@ repository.workspace = true
 
 [dependencies]
 bbc-runtime.workspace = true
+text-file.workspace = true
 tracing.workspace = true
 windows-sys.workspace = true

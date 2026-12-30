@@ -22,6 +22,7 @@ sha2.workspace = true
 skin-patch.workspace = true
 starter-settings.workspace = true
 tauri = { version = "2", features = ["custom-protocol"] }
+text-file.workspace = true
 ureq = "2"
 windows-sys.workspace = true
 zip = { version = "2", default-features = false, features = ["deflate"] }
