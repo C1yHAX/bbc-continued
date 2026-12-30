@@ -15,6 +15,8 @@
 </p>
 
 <p align="center">
+  <a href="https://bbc-continued.vercel.app/"><b>BBC Continued website</b></a>
+  &nbsp;|&nbsp;
   <b>Download:</b>
   <a href="https://github.com/C1yHAX/bbc-continued/releases/latest">GitHub</a> ·
   <a href="https://gitlab.com/c0d1ngf1eber/bbc-continued/-/releases">GitLab</a>
@@ -55,9 +57,11 @@ Each mod has its own switch, in the launcher and in the game under **Pause > Mod
 
 ## Install
 
-1. Download `BBC-Continued.exe` from the latest release and start it.
+1. Extract the all-in-one ZIP into a separate folder and run `BBC-Continued.exe`. You can also download the launcher on its own.
 2. Choose the folder you start the game from. The launcher finds most ports by itself.
-3. Click **Install**, then **Play**.
+3. Click **Install** to download and install the latest release, then **Play**.
+
+Already have the full ZIP? Follow the manual steps below to use its files without another download. The original **v1.0.2** releases on GitHub and GitLab offer the launcher separately from the ZIP.
 
 The launcher speaks English, German and Simplified Chinese. Coming from BBC Mods? It saves the old files, replaces them and keeps your settings. **Installation > Remove** puts the folder back to how it was before.
 
@@ -66,7 +70,7 @@ Windows may warn about the program because it is not signed. `SHA256SUMS.txt` in
 <details>
 <summary><b>Without the launcher</b></summary>
 
-1. Close the game and unpack `BBC-Continued-Mods-<version>.zip`.
+1. Close the game and unpack the ZIP into a separate folder.
 2. Copy `mods` and `custom-radios` into the folder of your port. If the port has a `bin` folder, they belong beside `bin`, not into it. For Suspect and Coroq see [Ports](#ports).
 3. Only for VODKA before 0.4.12 and old versions of LARP: put `older-ports\xinput1_4.dll` beside the program that runs the game.
 
@@ -154,6 +158,8 @@ Rust (stable, MSVC) and Python 3 on Windows:
 cargo test --workspace
 python tools/make-release.py dist
 ```
+
+The build puts `BBC-Continued.exe` at the top level of `BBC-Continued-Mods-<version>.zip` and also saves it separately for launcher updates. Publish both files alongside the generated `catalog.json` and `SHA256SUMS.txt` on both mirrors.
 
 A DLL of your own works as well: put it into `mods` and export `bbc_mod_init(base: usize, tls_index: u32)`. It is called right before the game starts.
 

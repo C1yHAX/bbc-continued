@@ -14,5 +14,6 @@ jobs:
         with:
           components: rustfmt
       - uses: Swatinem/rust-cache@v2
+      - run: python tools/test_release.py
       - run: cargo fmt --check
       - run: cargo test --workspace --locked

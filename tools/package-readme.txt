@@ -1,13 +1,14 @@
 BBC CONTINUED
 A mod pack for GTA VI on PC, based on BBC Mods by fxceless.
+https://bbc-continued.vercel.app/
 
-The easy way
-  Start BBC-Continued.exe, choose the folder you start the game from and
-  click Install. The launcher can also install this ZIP file:
-  Installation > Install from a file.
+With the included launcher
+  1. Close the game and unpack this ZIP into a separate folder.
+  2. Run BBC-Continued.exe and select the folder you launch the game from.
+  3. Click Install to download and install the latest release, then Play.
 
-By hand
-  1. Close the game.
+By hand, without another download
+  1. Close the game and unpack this ZIP into a separate folder.
   2. Copy "mods" and "custom-radios" into the folder of your port. If it
      has a "bin" folder, they belong beside "bin", not into it.
        Suspect: %LOCALAPPDATA%\Suspect

@@ -39,7 +39,8 @@ def compile_all():
     return TARGET / "release"
 
 
-def contents(build):
+def contents(build, launcher):
+    yield launcher, launcher.name
     for name in PLUGINS:
         yield build / f"{name}.dll", f"mods/{name}.dll"
     yield build / "xinput1_4.dll", "older-ports/xinput1_4.dll"
@@ -58,16 +59,15 @@ def asset(file, version):
     return {"version": version, "file": file.name, "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
 
 
-def main(out):
-    build = compile_all()
+def package_release(build, out):
     version = re.search(r'^version = "(.+)"', (ROOT / "Cargo.toml").read_text(encoding="utf-8"), re.M)[1]
     out.mkdir(parents=True, exist_ok=True)
+    launcher = pathlib.Path(shutil.copy2(build / "BBC-Continued.exe", out))
     package = out / f"BBC-Continued-Mods-{version}.zip"
     with zipfile.ZipFile(package, "w") as zipped:
         zipped.writestr(zipfile.ZipInfo("VERSION.txt"), version + "\n")
-        for file, name in sorted(contents(build), key=lambda entry: entry[1]):
+        for file, name in sorted(contents(build, launcher), key=lambda entry: entry[1]):
             zipped.writestr(zipfile.ZipInfo(name), file.read_bytes(), zipfile.ZIP_DEFLATED, 9)
-    launcher = pathlib.Path(shutil.copy2(build / "BBC-Continued.exe", out))
     catalog = json.loads((ROOT / "launcher" / "catalog.json").read_text(encoding="utf-8"))
     catalog |= {"version": version, "launcher": asset(launcher, version), "package": asset(package, version)}
     (out / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -78,4 +78,5 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(pathlib.Path(sys.argv[1]))
+    out = pathlib.Path(sys.argv[1])
+    package_release(compile_all(), out)
