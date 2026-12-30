@@ -3,6 +3,18 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/C1yHAX/bbc-continued/releases/latest"><img src="https://img.shields.io/github/v/release/C1yHAX/bbc-continued?style=flat-square&amp;labelColor=3a2459&amp;label=GitHub&amp;color=ff4d92" alt="Version on GitHub"></a>
+  <a href="https://gitlab.com/c0d1ngf1eber/bbc-continued/-/releases"><img src="https://img.shields.io/gitlab/v/release/c0d1ngf1eber%2Fbbc-continued?style=flat-square&amp;labelColor=3a2459&amp;label=GitLab&amp;color=ff4d92" alt="Version on GitLab"></a>
+  <a href="https://github.com/C1yHAX/bbc-continued/releases"><img src="https://img.shields.io/github/downloads/C1yHAX/bbc-continued/BBC-Continued.exe?style=flat-square&amp;labelColor=3a2459&amp;label=Downloads&amp;color=ff9a4d" alt="Launcher downloads on GitHub"></a>
+  <a href="https://github.com/C1yHAX/bbc-continued/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/C1yHAX/bbc-continued/ci.yml?branch=main&amp;style=flat-square&amp;labelColor=3a2459&amp;label=CI" alt="Tests"></a>
+  <br>
+  <a href="#mods"><img src="https://img.shields.io/badge/Windows-10_Mods-a05bff?style=flat-square&amp;labelColor=3a2459" alt="Ten mods"></a>
+  <a href="#ports"><img src="https://img.shields.io/badge/Ports-13%2B-45e6c4?style=flat-square&amp;labelColor=3a2459" alt="Works with 13 ports and more"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Launcher-EN_%C2%B7_DE_%C2%B7_ZH-a05bff?style=flat-square&amp;labelColor=3a2459" alt="English, German, Chinese"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/C1yHAX/bbc-continued?style=flat-square&amp;labelColor=3a2459&amp;label=License&amp;color=45e6c4" alt="GPL-3.0 license"></a>
+</p>
+
+<p align="center">
   <b>Download:</b>
   <a href="https://github.com/C1yHAX/bbc-continued/releases/latest">GitHub</a> ·
   <a href="https://gitlab.com/c0d1ngf1eber/bbc-continued/-/releases">GitLab</a>
