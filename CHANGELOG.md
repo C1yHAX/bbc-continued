@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-30)
+
+- The launcher recognizes an installed version of BBC Mods, shows its number and offers the update.
+- The start page and the mods page show correctly which mods are on. In 1.0.0 every mod was shown as off, although its switches worked.
+- Switches are only indented if they depend on another switch.
+- Downloads that break off are tried again for up to 25 seconds before the launcher moves on to the other server.
+
 ## 1.0.0 (2026-12-30)
 
 The first release, based on BBC Mods 0.7.87 by fxceless.

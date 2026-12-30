@@ -1,25 +1,20 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "news": [
     {
-      "en": "Classic Mode now works in showrooms, workshops, clubs and at races and events.",
-      "de": "Classic Mode funktioniert jetzt auch in Autohäusern, Werkstätten, Clubs, bei Rennen und Events.",
-      "zh": "经典模式现在在展厅、改装店、夜店、比赛和活动中同样有效。"
+      "de": "Der Launcher erkennt eine installierte BBC-Version, zeigt ihre Nummer und bietet das Update an.",
+      "en": "The launcher recognizes an installed BBC version, shows its number and offers the update.",
+      "zh": "启动器会识别已安装的 BBC 版本，显示版本号并提供更新。"
     },
     {
-      "en": "Armored vehicles stay locked. A new switch opens them if you want.",
-      "de": "Gepanzerte Fahrzeuge bleiben zu. Ein neuer Schalter öffnet sie, wenn du das möchtest.",
-      "zh": "装甲车辆保持锁定，如有需要可用新开关解锁。"
+      "de": "Start- und Mods-Seite zeigen richtig an, welche Mods an sind.",
+      "en": "The start page and the mods page show correctly which mods are on.",
+      "zh": "主页和模组页面会正确显示哪些模组已开启。"
     },
     {
-      "en": "New launcher: install, update and set up everything in one place.",
-      "de": "Neuer Launcher: Installieren, Aktualisieren und Einstellen an einem Ort.",
-      "zh": "全新启动器：安装、更新和设置一站完成。"
-    },
-    {
-      "en": "One package for all ports: Vodka Continued, VODKA, LARP, Suspect, Mandy, Darner, Coroq and more.",
-      "de": "Ein Paket für alle Starter: Vodka Continued, VODKA, LARP, Suspect, Mandy, Darner, Coroq und weitere.",
-      "zh": "同一个安装包适用于所有启动程序：Vodka Continued、VODKA、LARP、Suspect、Mandy、Darner、Coroq 等。"
+      "de": "Abgebrochene Downloads werden automatisch wiederholt.",
+      "en": "Downloads that break off are tried again automatically.",
+      "zh": "中断的下载会自动重试。"
     }
   ],
   "launcher": null,
