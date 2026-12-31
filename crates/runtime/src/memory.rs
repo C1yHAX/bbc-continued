@@ -2,9 +2,10 @@
 
 use std::io;
 use std::mem::MaybeUninit;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
+use std::sync::atomic::AtomicU64;
 
-use windows_sys::Win32::System::Diagnostics::Debug::{FlushInstructionCache, ReadProcessMemory};
+use windows_sys::Win32::System::Diagnostics::Debug::{FlushInstructionCache, ReadProcessMemory, WriteProcessMemory};
 use windows_sys::Win32::System::Memory::{
     MEM_COMMIT, MEMORY_BASIC_INFORMATION, PAGE_EXECUTE, PAGE_EXECUTE_READ, PAGE_EXECUTE_READWRITE, PAGE_EXECUTE_WRITECOPY,
     PAGE_GUARD, VirtualProtect, VirtualQuery,
@@ -61,12 +62,22 @@ pub fn is_executable(address: usize) -> bool {
         && page.Protect & PAGE_GUARD == 0
 }
 
-/// Writes to code or read-only data and restores the page protection.
+/// Writes to code or read-only data and restores the page protection. Other mods may change the
+/// protection of the same page at the same time, so the system writes and a failure is tried again.
 ///
 /// # Safety
 /// Nothing may execute or read the bytes meanwhile.
 pub unsafe fn patch(address: usize, bytes: &[u8]) -> Result<(), String> {
-    unsafe { writable(address, bytes.len(), || std::ptr::copy_nonoverlapping(bytes.as_ptr(), address as *mut u8, bytes.len())) }
+    const TRIES: usize = 1000;
+    static WRITING: Mutex<()> = Mutex::new(());
+    let _alone = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+    for _ in 1..TRIES {
+        if unsafe { write(address, bytes) }.is_ok() {
+            return Ok(());
+        }
+        std::thread::yield_now();
+    }
+    unsafe { write(address, bytes) }.map_err(|e| format!("{address:#x} is not writable: {e}"))
 }
 
 /// As [`patch`], but in a single write: running code sees the old or the new word.
@@ -77,24 +88,29 @@ pub unsafe fn patch_word(address: usize, word: u64) -> Result<(), String> {
     if !address.is_multiple_of(align_of::<AtomicU64>()) {
         return Err(format!("{address:#x} is not aligned"));
     }
-    unsafe { writable(address, 8, || AtomicU64::from_ptr(address as *mut u64).store(word, Ordering::Release)) }
+    unsafe { patch(address, &word.to_le_bytes()) }
 }
 
-unsafe fn writable(address: usize, length: usize, write: impl FnOnce()) -> Result<(), String> {
-    let mut protection = 0;
+unsafe fn write(address: usize, bytes: &[u8]) -> io::Result<()> {
+    let (process, length, mut protection) = (unsafe { GetCurrentProcess() }, bytes.len(), 0);
     unsafe {
         if VirtualProtect(address as _, length, PAGE_EXECUTE_READWRITE, &mut protection) == 0 {
-            return Err(format!("{address:#x} is not writable: {}", io::Error::last_os_error()));
+            return Err(io::Error::last_os_error());
         }
-        write();
+        let written = WriteProcessMemory(process, address as _, bytes.as_ptr().cast(), length, std::ptr::null_mut());
+        let result = if written == 0 { Err(io::Error::last_os_error()) } else { Ok(()) };
         VirtualProtect(address as _, length, protection, &mut protection);
-        FlushInstructionCache(GetCurrentProcess(), address as _, length);
+        FlushInstructionCache(process, address as _, length);
+        result
     }
-    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
+    use std::sync::atomic::Ordering;
+
+    use windows_sys::Win32::System::Memory::{MEM_RESERVE, PAGE_READONLY, PAGE_READWRITE, VirtualAlloc};
+
     use super::*;
 
     #[test]
@@ -114,5 +130,28 @@ mod tests {
         assert!(unsafe { patch_word(address, 2) }.is_ok());
         assert_eq!(word.load(Ordering::Acquire), 2);
         assert!(unsafe { patch_word(address + 1, 3) }.is_err());
+    }
+
+    #[test]
+    fn a_page_can_be_changed_by_several_mods_at_once() {
+        const PAGE: usize = 0x1000;
+        let page = unsafe { VirtualAlloc(std::ptr::null(), PAGE, MEM_COMMIT | MEM_RESERVE, PAGE_READONLY) } as usize;
+        assert_ne!(page, 0);
+        std::thread::scope(|scope| {
+            for part in 0..4 {
+                scope.spawn(move || {
+                    for value in 1..=500u64 {
+                        unsafe { patch(page + part * 8, &value.to_le_bytes()) }.unwrap();
+                    }
+                });
+            }
+            scope.spawn(|| {
+                let mut before = 0;
+                for protection in [PAGE_READWRITE, PAGE_READONLY].repeat(2000) {
+                    assert_ne!(unsafe { VirtualProtect(page as _, PAGE, protection, &mut before) }, 0);
+                }
+            });
+        });
+        assert!((0..4).all(|part| read::<u64>(page + part * 8) == Some(500)));
     }
 }
