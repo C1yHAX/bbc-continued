@@ -95,7 +95,7 @@ All ports use the same package. It works with ports that load mods early, with p
 
 | Port | Folder for the mods | Good to know |
 | --- | --- | --- |
-| Vodka Continued | `mods` | |
+| Vodka Continued | `mods` | Works with both renderers, **Native** and **Legacy** |
 | VODKA and forks | `mods` | Before 0.4.12 the launcher adds a small loader |
 | LARP, LarpCity | `mods` beside `bin` | Old versions get the loader as well |
 | Larp More Better | `mods` | |
@@ -105,7 +105,9 @@ All ports use the same package. It works with ports that load mods early, with p
 | Mandy, Darner, Tequila, Bogdy, Clancy, Yotikz | `mods` | |
 | Others | `mods` | Recognized if they can load mods |
 
-Played and tested with **Vodka Continued 1.1**, also together with VISE and other mods. For the other ports, the launcher was checked with their folder layouts and the mods with their ways of loading. If something is wrong with yours, please [report it](#problems).
+In the **Native** renderer of Vodka Continued the game's program is a little larger, and some mods of other authors switch themselves off there. If your save depends on one of them, for example on a higher bank limit, check that it runs before you load the save.
+
+Played and tested with **Vodka Continued 1.1** in both renderers, also together with VISE and other mods. For the other ports, the launcher was checked with their folder layouts and the mods with their ways of loading. If something is wrong with yours, please [report it](#problems).
 
 ## Classic Mode
 

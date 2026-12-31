@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 (unreleased)
+
+- The mods work with the **Native** renderer of Vodka Continued. With several mods, streets and buildings were missing there at almost every start and the graphics card could stop. The cause is in the renderer: it depends on where Windows puts the memory of the game, and every mod moves it a little. BBC Continued now keeps the critical addresses free, which helps all other mods as well.
+- The default keys and the pictures of the phone app are right in the native renderer too.
+- Custom Radio: with Spotify as the station, films and videos in the browser are left alone. A browser is only paused and turned down after it has shown the Spotify web player.
+- Several mods can change the same place of the game at the start without disturbing each other.
+
 ## 1.0.2 (2026-12-30)
 
 - The large button says Update when the launcher or the mods have a new version. Nothing is updated before you click it, and "Play without update" starts the game right away. Updating on opening can be switched on in the settings.
