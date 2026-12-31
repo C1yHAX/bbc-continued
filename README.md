@@ -74,7 +74,7 @@ Each mod has its own switch, in the launcher and in the game under **Pause > Mod
 2. Choose the folder you start the game from. The launcher finds most ports by itself.
 3. Click **Install** to download and install the latest release, then **Play**.
 
-Already have the full ZIP? Follow the manual steps below to use its files without another download. The original **v1.0.2** releases on GitHub and GitLab offer the launcher separately from the ZIP.
+Already have the full ZIP? Follow the manual steps below to use its files without another download.
 
 The launcher speaks English, German and Simplified Chinese. Coming from BBC Mods? It saves the old files, replaces them and keeps your settings. **Installation > Remove** puts the folder back to how it was before.
 

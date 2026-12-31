@@ -1,20 +1,20 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "news": [
     {
-      "de": "Aktualisiert wird nur noch, wenn du auf „Aktualisieren“ klickst. „Ohne Update spielen“ startet das Spiel sofort.",
-      "en": "Updates only start when you click Update. \"Play without update\" starts the game right away.",
-      "zh": "只有点击“更新”才会开始更新。“不更新，直接开始”会立即启动游戏。"
+      "de": "Die Mods laufen jetzt auch mit dem Renderer „Nativ“ von Vodka Continued.",
+      "en": "The mods now work with the Native renderer of Vodka Continued.",
+      "zh": "模组现在也支持 Vodka Continued 的 Native 渲染器。"
     },
     {
-      "de": "Abgebrochene Downloads laufen beim anderen Server weiter.",
-      "en": "Downloads that break off go on with the other server.",
-      "zh": "中断的下载会从另一个服务器继续。"
+      "de": "Mit Spotify als Sender bleiben Filme und Videos im Browser unangetastet.",
+      "en": "With Spotify as the station, films and videos in the browser are left alone.",
+      "zh": "选择 Spotify 电台时，不再影响浏览器中播放的影片和视频。"
     },
     {
-      "de": "Eine unterbrochene Installation lässt sich reparieren, deine alten Dateien bleiben gesichert.",
-      "en": "An interrupted installation can be repaired, and your old files stay saved.",
-      "zh": "中断的安装可以修复，你的旧文件会保留备份。"
+      "de": "Neuer Schalter im Classic Mode: Das Bankkonto fasst in jedem Kapitel bis zu 999 Millionen Dollar.",
+      "en": "New switch in Classic Mode: the bank account holds up to $999 million in every chapter.",
+      "zh": "经典模式新增开关：每一章中银行账户最多可存 9.99 亿美元。"
     }
   ],
   "launcher": null,
