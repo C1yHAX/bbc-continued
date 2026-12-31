@@ -6,8 +6,8 @@ use std::sync::{Mutex, OnceLock};
 
 use bbc_runtime::memory;
 
-use crate::starter;
 use crate::strangers::{self, CAPACITY, SLOT_TEX};
+use crate::{starter, strangers_reads};
 
 const ICON: u64 = 0x7F76_BAFA_77B6_7264;
 const PHOTO_BYTES: usize = 512 * 1024 / 2;
@@ -105,6 +105,8 @@ pub fn clear(slot: usize) -> bool {
 #[derive(Copy, Clone, Default, Debug)]
 struct Chunk {
     start: u64,
+    /// Its place in the unpacked file.
+    unpacked: u64,
     packed: u32,
     padded: u32,
     slot: usize,
@@ -150,7 +152,7 @@ fn index(path: &Path) -> Option<Table> {
         if encoding.0 == 8 {
             let padded = u32::try_from(end - start).ok()?;
             let packed = padded.checked_sub(encoding.1)?;
-            chunks.insert(v, (vend - v, Chunk { start, packed, padded, slot: 0 }));
+            chunks.insert(v, (vend - v, Chunk { start, unpacked: v, packed, padded, slot: 0 }));
         }
         encoding = ((a >> 26) & 15, b >> 20);
         start = end;
@@ -306,6 +308,7 @@ impl Methods {
     }
 }
 
+static READY: AtomicBool = AtomicBool::new(false);
 static GET_FACTORY: AtomicUsize = AtomicUsize::new(0);
 static FACTORY: OnceLock<Methods> = OnceLock::new();
 static QUEUE: OnceLock<Methods> = OnceLock::new();
@@ -314,12 +317,17 @@ static ARCHIVE: OnceLock<PathBuf> = OnceLock::new();
 static OPEN_ARCHIVES: Mutex<Vec<usize>> = Mutex::new(Vec::new());
 
 pub fn ready() -> bool {
+    READY.load(Ordering::Acquire)
+}
+
+pub fn uses_direct_storage() -> bool {
     GET_FACTORY.load(Ordering::Acquire) != 0
 }
 
 pub fn install(base: usize) {
-    if let Err(reason) = try_install(base) {
-        tracing::warn!("intimacy: phone pictures stay as they are: {reason}");
+    match try_install(base) {
+        Ok(()) => READY.store(true, Ordering::Release),
+        Err(reason) => tracing::warn!("intimacy: phone pictures stay as they are: {reason}"),
     }
 }
 
@@ -329,6 +337,13 @@ fn try_install(base: usize) -> Result<(), String> {
         && !learn(&archive)
     {
         return Err(format!("unknown layout of {}", archive.display()));
+    }
+    if strangers_reads::is_replaced(base) {
+        let table = TABLE.get().ok_or("the archive with the pictures was not found")?;
+        let block = |chunk: &Chunk| strangers_reads::Block { stored: chunk.start, unpacked: chunk.unpacked, picture: chunk.slot };
+        let mut blocks: Vec<_> = table.iter().map(block).collect();
+        blocks.sort_by_key(|block| block.unpacked);
+        return strangers_reads::install(base, strangers_reads::Pictures { blocks, pixels, enabled: strangers::enabled });
     }
     let is_import = memory::read(base + IMPORT_THUNK) == Some(IMPORT_NAME - 2)
         && memory::starts_with(base + IMPORT_NAME, b"DStorageGetFactory\0");
@@ -466,7 +481,7 @@ mod tests {
 
     #[test]
     fn queued_requests_keep_destination_tag_and_exact_bounds() {
-        let t = std::array::from_fn(|slot| Chunk { start: 256 * (slot + 1) as u64, packed: 175, padded: 256, slot });
+        let t = std::array::from_fn(|slot| Chunk { start: 256 * (slot + 1) as u64, unpacked: 0, packed: 175, padded: 256, slot });
         for item in t {
             let r = request(item);
             let s = substitute(&t, &r).unwrap();

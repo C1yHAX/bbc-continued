@@ -42,6 +42,7 @@ mod starter;
 mod strangers;
 mod strangers_frame;
 mod strangers_photo;
+mod strangers_reads;
 mod strangers_textures;
 mod strip_club;
 pub mod texture_stream;
@@ -141,7 +142,7 @@ pub fn map_events(f: Option<MapKey>) -> bool {
 }
 
 pub fn connect_textures(cb: Option<texture_stream::Lookup>) -> bool {
-    strangers_textures::ready() && texture_stream::register(cb)
+    strangers_textures::uses_direct_storage() && texture_stream::register(cb)
 }
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
