@@ -25,7 +25,8 @@ Spotify, a free account is enough
   1. Start the desktop app or open.spotify.com in your browser.
   2. Play a song once so that Windows knows about it. You can pause it
      again.
-  3. Leave the app or the tab open and not muted.
+  3. Leave the app open, or the tab in front of its browser window, and
+     do not mute it. Other tabs and films are left alone.
   4. Choose the Spotify station in the radio wheel. Title, volume and
      pausing follow the game.
   Free accounts can only skip as often as Spotify allows.

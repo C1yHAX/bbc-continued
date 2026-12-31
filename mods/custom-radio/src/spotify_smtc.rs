@@ -36,6 +36,8 @@ use crate::audio::NowPlaying;
 static SAVED_ORIG_VOL: Mutex<Option<(String, f32)>> = Mutex::new(None);
 static ACTIVE_TARGET_EXE: Mutex<Option<String>> = Mutex::new(None);
 static WE_MODIFIED_VOL: AtomicBool = AtomicBool::new(false);
+/// Browsers that have shown the web player in this game session. The others may play a film.
+static WEB_PLAYERS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 static LAST_LOGGED_BACKEND: Mutex<String> = Mutex::new(String::new());
 static SMTC_PROBE_DONE: AtomicBool = AtomicBool::new(false);
 static SMTC_AVAILABLE: AtomicBool = AtomicBool::new(false);
@@ -291,6 +293,20 @@ fn is_known_browser_exe(exe: &str) -> bool {
     BROWSER_EXES.iter().any(|&(_, b)| b == exe)
 }
 
+fn has_web_player(exe: &str) -> bool {
+    let mut known = WEB_PLAYERS.lock().unwrap_or_else(|e| e.into_inner());
+    if !known.iter().any(|browser| browser == exe)
+        && let Some(window) = find_spotify_or_web_window(None).filter(|window| window.exe == exe)
+    {
+        known.push(window.exe);
+    }
+    known.iter().any(|browser| browser == exe)
+}
+
+fn shows_web_player(window_title: &str) -> bool {
+    window_title.to_ascii_lowercase().contains("spotify") || window_title.contains(" \u{2022} ")
+}
+
 fn note_backend(exe: &str, detail: &str) {
     *ACTIVE_TARGET_EXE.lock().unwrap_or_else(|e| e.into_inner()) = Some(exe.to_string());
     let label = format!("{detail} ({exe})");
@@ -314,7 +330,7 @@ fn find_smtc_session() -> Option<GlobalSystemMediaTransportControlsSession> {
                 note_backend("spotify.exe", "Spotify Desktop SMTC");
                 return Some(sess);
             }
-            if let Some(exe) = exe_for_app_id(&app_id) {
+            if let Some(exe) = exe_for_app_id(&app_id).filter(|exe| has_web_player(exe)) {
                 browser_candidates.push((sess, app_id, exe));
             }
         }
@@ -322,7 +338,7 @@ fn find_smtc_session() -> Option<GlobalSystemMediaTransportControlsSession> {
 
     if let Ok(cur) = mgr.GetCurrentSession() {
         let cur_id = cur.SourceAppUserModelId().map(|s| s.to_string_lossy()).unwrap_or_default();
-        if let Some(exe) = exe_for_app_id(&cur_id) {
+        if let Some(exe) = exe_for_app_id(&cur_id).filter(|exe| has_web_player(exe)) {
             note_backend(exe, "Spotify Web Player SMTC");
             return Some(cur);
         }
@@ -391,8 +407,7 @@ fn find_spotify_or_web_window(preferred_exe: Option<&str>) -> Option<FoundWindow
                 ctx.desktop = Some(FoundWindow { hwnd, exe, title });
                 return BOOL(0);
             }
-            let lower = title.to_ascii_lowercase();
-            if lower.contains("spotify") || title.contains(" \u{2022} ") {
+            if shows_web_player(&title) {
                 if ctx.web_spotify.is_none() {
                     ctx.web_spotify = Some(FoundWindow { hwnd, exe, title });
                 }
@@ -432,7 +447,7 @@ fn detect_wasapi_spotify_or_browser() -> Option<(String, bool)> {
 
             if exe == "spotify.exe" {
                 spotify_found = Some(spotify_found.unwrap_or(false) || active);
-            } else if is_known_browser_exe(&exe) {
+            } else if is_known_browser_exe(&exe) && has_web_player(&exe) {
                 if active && browser_active.is_none() {
                     browser_active = Some(exe.clone());
                 }
@@ -887,6 +902,14 @@ mod tests {
 
         let (t3, a3, p3) = parse_window_track_info("chrome.exe", "witchblades \u{2022} Lil Peep - Google Chrome");
         assert_eq!((t3.as_str(), a3.as_str(), p3), ("witchblades", "Lil Peep", true));
+    }
+
+    #[test]
+    fn a_film_in_the_browser_is_not_the_web_player() {
+        assert!(shows_web_player("Spotify \u{2013} Web Player - Google Chrome"));
+        assert!(shows_web_player("witchblades \u{2022} Lil Peep - Google Chrome"));
+        assert!(!shows_web_player("Heat (1995) - YouTube - Google Chrome"));
+        assert!(!has_web_player("nonexistent_test_exe.exe"));
     }
 
     #[test]

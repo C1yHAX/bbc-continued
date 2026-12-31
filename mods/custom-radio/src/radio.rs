@@ -417,11 +417,14 @@ fn spawn_spotify_worker(rt: Arc<Runtime>) -> mpsc::Sender<SpotifyJob> {
                         ACTIVE_DUR_MS.store(np.dur_ms, Ordering::Relaxed);
                         *rt.now_playing.lock().unwrap_or_else(|e| e.into_inner()) = np.clone();
                         wheel::update_dynamic_labels(&np);
-                    } else if !logged_none {
-                        logged_none = true;
-                        tracing::warn!(
-                            "custom-radio spotify: no active SMTC media session found (open open.spotify.com or Spotify Desktop and press Play once)"
-                        );
+                    } else {
+                        rt.now_playing.lock().unwrap_or_else(|e| e.into_inner()).playing = false;
+                        if !logged_none {
+                            logged_none = true;
+                            tracing::warn!(
+                                "custom-radio spotify: no active SMTC media session found (open open.spotify.com or Spotify Desktop and press Play once)"
+                            );
+                        }
                     }
                 }
             }
