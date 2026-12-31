@@ -1,8 +1,9 @@
-//! Free combat, stealing any car, killing anyone and keeping a good reputation.
+//! Free combat, stealing any car, killing anyone, keeping a good reputation and a higher bank limit.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
 mod aim;
+mod bank;
 mod damage;
 mod game;
 mod input;
@@ -13,6 +14,7 @@ mod weapon_select;
 mod weapons;
 mod zones;
 
+use bank::BANK_LIMIT_ON;
 use game::Placed;
 use karma::{KARMA_RESET_APPLIED, reset_relationship_and_reputation_to_max};
 use vehicles::STEAL_ARMORED_ON;
@@ -105,6 +107,17 @@ fn register_switches() {
             }
         },
     });
+    register(Switch {
+        group,
+        key: "classic_mode.bank_limit",
+        label: "High bank limit",
+        help: "The bank account holds up to $999 million in every chapter. After switching off, the limit stays high for as long as there is more money in the account than the game allows.",
+        get: || BANK_LIMIT_ON.load(Ordering::Acquire),
+        set: |on| {
+            BANK_LIMIT_ON.store(on, Ordering::Release);
+            bank::raise_limit(0);
+        },
+    });
 }
 
 pub fn install(base: usize) {
@@ -121,6 +134,7 @@ pub fn install(base: usize) {
         (&KILL_ALLIES, "BBC_MOD_KILL_ALLIES"),
         (&FREE_KARMA_ON, "BBC_MOD_FREE_KARMA"),
         (&RESET_KARMA_POSITIVE_ON, "BBC_MOD_RESET_KARMA_POSITIVE"),
+        (&BANK_LIMIT_ON, "BBC_MOD_BANK_LIMIT"),
     ] {
         switch.store(env_on(name), Ordering::Release);
     }
@@ -135,6 +149,7 @@ pub fn install(base: usize) {
         aim::install,
         vehicles::install,
         zones::install,
+        bank::install,
     ];
     let Placed { done, all } = parts.into_iter().map(|install| install(base)).fold(Placed::default(), |sum, part| sum + part);
     tracing::info!("classic-mode: {done} of {all} hooks placed");

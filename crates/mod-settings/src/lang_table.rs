@@ -1379,6 +1379,7 @@ pub static TEXTS: &[(&str, &str)] = &[
     ("High", "高"),
     ("High Floor Tease", "高难度地板挑逗"),
     ("High Gloss", "高亮"),
+    ("High bank limit", "提高银行限额"),
     (
         "High cadence, loud playlists, and zero patience for boring guys. Swipe right if you like a girl with attitude.",
         "高踏频、大音量的歌单，对无聊的男人零耐心。喜欢有脾气的女孩就右滑。",
@@ -2975,6 +2976,10 @@ pub static TEXTS: &[(&str, &str)] = &[
     ("The Vault Nightclub", "The Vault 夜店"),
     ("The Y Hotel Safehouse (2F Suite)", "Y 酒店安全屋（2F 套房）"),
     ("The Y Hotel Safehouse (Lobby)", "Y 酒店安全屋（大堂）"),
+    (
+        "The bank account holds up to $999 million in every chapter. After switching off, the limit stays high for as long as there is more money in the account than the game allows.",
+        "每一章中银行账户最多可存 9.99 亿美元。关闭后，只要账户里的钱超过游戏允许的数额，限额就会保持提高。",
+    ),
     (
         "The driver rolls down his window and asks what you're offering. Set your rate:",
         "司机摇下车窗，问你能提供什么服务。报个价吧：",

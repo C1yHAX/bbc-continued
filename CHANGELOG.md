@@ -4,6 +4,7 @@
 
 - The mods work with the **Native** renderer of Vodka Continued. With several mods, streets and buildings were missing there at almost every start and the graphics card could stop. The cause is in the renderer: it depends on where Windows puts the memory of the game, and every mod moves it a little. BBC Continued now keeps the critical addresses free, which helps all other mods as well.
 - The default keys and the pictures of the phone app are right in the native renderer too.
+- New switch in Classic Mode, **High bank limit**: the BuckMe account holds up to $999 million in every chapter of the story. It is off by default. Turning it off costs no money, the limit stays high for as long as there is more in the account than the game allows.
 - Custom Radio: with Spotify as the station, films and videos in the browser are left alone. A browser is only paused and turned down after it has shown the Spotify web player.
 - Several mods can change the same place of the game at the start without disturbing each other.
 

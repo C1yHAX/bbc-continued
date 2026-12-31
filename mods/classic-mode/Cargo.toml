@@ -1,6 +1,6 @@
 [package]
 name = "classic-mode"
-description = "Free combat, stealing any car, killing anyone and keeping a good reputation"
+description = "Free combat, stealing any car, killing anyone, keeping a good reputation and a higher bank limit"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -102,6 +102,16 @@
             "zh": "载入存档时把声望以及 Jason 与 Lucia 的关系设为最佳值。"
           },
           "on": false
+        },
+        {
+          "key": "classic_mode.bank_limit",
+          "label": {"en": "High bank limit", "de": "Hohe Bankgrenze", "zh": "提高银行限额"},
+          "help": {
+            "en": "The bank account holds up to $999 million in every chapter. After switching off, the limit stays high for as long as there is more money in the account than the game allows.",
+            "de": "Das Bankkonto fasst in jedem Kapitel bis zu 999 Millionen Dollar. Nach dem Ausschalten bleibt die Grenze oben, solange mehr Geld darauf liegt, als das Spiel erlaubt.",
+            "zh": "每一章中银行账户最多可存 9.99 亿美元。关闭后，只要账户里的钱超过游戏允许的数额，限额就会保持提高。"
+          },
+          "on": false
         }
       ]
     },

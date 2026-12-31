@@ -55,7 +55,7 @@ Each mod has its own switch, in the launcher and in the game under **Pause > Mod
 
 | Mod | What it does | Default |
 | --- | --- | --- |
-| **Classic Mode** | Weapons work everywhere, every car can be taken, story characters are no longer protected. [Seven switches](#classic-mode) | off |
+| **Classic Mode** | Weapons work everywhere, every car can be taken, story characters are no longer protected, the bank holds more. [Eight switches](#classic-mode) | off |
 | **First Person** | First-person view on foot and in vehicles, as the fourth camera view of the game | off |
 | **Chainsaw** | Gas chainsaw in the melee slot of the weapon wheel, with its own sounds, vibration and adaptive triggers | on |
 | **Custom Radio** | Spotify, YouTube, web radio and your own music in the radio wheel, on the phone and on radios in the world. A free Spotify account is enough | on |
@@ -105,7 +105,7 @@ All ports use the same package. It works with ports that load mods early, with p
 | Mandy, Darner, Tequila, Bogdy, Clancy, Yotikz | `mods` | |
 | Others | `mods` | Recognized if they can load mods |
 
-In the **Native** renderer of Vodka Continued the game's program is a little larger, and some mods of other authors switch themselves off there. If your save depends on one of them, for example on a higher bank limit, check that it runs before you load the save.
+In the **Native** renderer of Vodka Continued the game's program is a little larger, and some mods of other authors switch themselves off there. If your save depends on one of them, check that it runs before you load the save. For a higher bank limit there is a switch in [Classic Mode](#classic-mode).
 
 Played and tested with **Vodka Continued 1.1** in both renderers, also together with VISE and other mods. For the other ports, the launcher was checked with their folder layouts and the mods with their ways of loading. If something is wrong with yours, please [report it](#problems).
 
@@ -120,8 +120,11 @@ Played and tested with **Vodka Continued 1.1** in both renderers, also together 
 | **Mission allies too** | People on your side in a mission can be targeted |
 | **Free karma** | What you do no longer costs reputation or hurts relationships |
 | **Reset karma to the maximum** | Best reputation and relationship when a save is loaded |
+| **High bank limit** | The BuckMe account holds up to $999 million in every chapter |
 
 **Armored vehicles stay locked.** Money transporters, armored police trucks and military armor (Stockade, Police Riot, Brigade, Ridgway, APC, Rhino Tank) behave as in the original game, even with **Steal any car**. They only open with their own switch, which is off unless you turn it on.
+
+**Your money stays when you turn the bank limit off:** it remains high for as long as there is more in the account than the game allows. Only without BBC Continued does the game cut the account to its own limit when it loads a save, so spend the money before you remove the pack. Use one mod for this limit at a time, and leave **Unlock Cash Caps** in Menyoo off, it lowers the limit to $25 million.
 
 ## Controls
 
@@ -187,6 +190,7 @@ BBC Continued is a joint project of **[C1yHAX](https://github.com/C1yHAX)** and 
 - **fxceless** wrote BBC Mods, the base of this project.
 - **mxft**, **Bd105**, **Elenedeath**, **kob-apps**, **Kino141**, **nullexxx** and **BulkCooper** contributed to it: companions and scenes, DualSense and vibration, radio and menu, the Strangers app, voices, Proton and Wine, and the Chinese translation. **MrManinBlack1337** helped with reports and logs.
 - Animations come from clips by **Billyy**, **Anub** and **FlufyFox**, effects are adapted from **OCum Ascended**.
+- **Mikamari** described the parts of the bank account in **Deep Pockets**.
 - The launcher uses the fonts Anton and Barlow Condensed (SIL Open Font License).
 
 ### License
