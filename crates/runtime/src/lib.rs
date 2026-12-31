@@ -10,6 +10,7 @@ pub mod memory;
 pub mod modules;
 pub mod plugins;
 pub mod sdk;
+mod seams;
 pub mod thread;
 pub mod tile_store;
 pub mod title;

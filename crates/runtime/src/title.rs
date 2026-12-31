@@ -5,7 +5,7 @@ use std::ffi::c_void;
 use std::sync::{Mutex, OnceLock};
 
 use crate::memory::{patch, read, read_bytes, starts_with};
-use crate::modules;
+use crate::{modules, seams};
 
 const ENTRY_RVA: usize = 0x056A_1EC8;
 const ENTRY: [u8; 14] = [0x48, 0x83, 0xEC, 0x28, 0xE8, 0x0B, 0, 0, 0, 0x48, 0x83, 0xC4, 0x28, 0xE9];
@@ -50,10 +50,18 @@ pub fn on_start(start: fn(Title)) {
         return;
     }
     modules::stay_loaded();
+    if is_the_program() {
+        seams::block();
+    }
     if !modules::all().into_iter().any(|module| arm(module as usize)) {
         let mut cookie = std::ptr::null_mut();
         unsafe { LdrRegisterDllNotification(0, on_module, std::ptr::null_mut(), &mut cookie) };
     }
+}
+
+/// Whether the program of this process is the game itself, as in ports that have converted it.
+pub fn is_the_program() -> bool {
+    modules::all().first().and_then(|program| Image::at(*program as usize)).is_some_and(|image| image.is_title())
 }
 
 #[link(name = "ntdll", kind = "raw-dylib")]
@@ -179,7 +187,7 @@ mod tests {
     fn own_program_is_not_the_game() {
         let base = modules::all()[0] as usize;
         let image = Image::at(base).unwrap();
-        assert!(!image.is_title() && !arm(base));
+        assert!(!image.is_title() && !arm(base) && !is_the_program());
         assert!(Image::at(base + 0x1000).is_none() && Image::at(0).is_none());
     }
 
