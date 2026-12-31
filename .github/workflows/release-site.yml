@@ -1,0 +1,130 @@
+name: Publish BBC Continued website
+on:
+  release:
+    types: [published, released]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bbc-continued-stable-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository_id == '1517561449' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'release' && !github.event.release.prerelease && !github.event.release.draft))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Validate the latest stable package without running its contents
+        id: package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        shell: python
+        run: |
+          import hashlib, json, os, re, subprocess, time, urllib.request, zipfile
+          from pathlib import Path
+
+          repo = 'C1yHAX/bbc-continued'
+          def latest():
+              return json.loads(subprocess.check_output(['gh', 'api', 'repos/' + repo + '/releases/latest']))
+
+          def require(ok, message):
+              if not ok:
+                  raise SystemExit(message)
+
+          for attempt in range(10):
+              rel = latest()
+              tag = rel['tag_name']
+              require(not rel['draft'] and not rel['prerelease'] and re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', tag), 'Expected a stable vX.Y.Z')
+              if os.environ.get('RELEASE_ID') and str(rel['id']) != os.environ['RELEASE_ID']:
+                  if attempt < 2:
+                      time.sleep(10)
+                      continue
+                  print('This publication is not the latest stable release.')
+                  raise SystemExit(0)
+              exe = 'BBC-Continued.exe'
+              archive = 'BBC-Continued-Mods-' + tag[1:] + '.zip'
+              names = {archive: 500*1024**2, exe: 128*1024**2, 'catalog.json': 4*1024**2, 'SHA256SUMS.txt': 65536}
+              assets = {a['name']: a for a in rel['assets'] if a['state'] == 'uploaded'}
+              if names.keys() <= assets.keys():
+                  break
+              if attempt < 9:
+                  time.sleep(20)
+          require(names.keys() <= assets.keys(), 'Release is incomplete')
+          if os.environ.get('RELEASE_ID'):
+              try:
+                  with urllib.request.urlopen('https://bbc-continued.vercel.app/data/project.json', timeout=8) as r:
+                      live = json.load(r)['catalog']
+                  if live['version'] == tag[1:] and 'sha256:' + live['package']['sha256'] == assets[archive]['digest']:
+                      print('This version is already live.')
+                      raise SystemExit(0)
+              except (OSError, KeyError, ValueError):
+                  pass
+          for name, limit in names.items():
+              require(0 < assets[name]['size'] <= limit, 'Unexpected file size')
+              url = 'https://github.com/' + repo + '/releases/download/' + tag + '/' + name
+              require(assets[name]['browser_download_url'] == url, 'Unexpected asset URL')
+              result = subprocess.run(['curl', '--silent', '--fail', '--location', '--proto', '=https',
+                                       '--max-time', '100', '--retry', '2', '--max-filesize', str(limit),
+                                       '--output', name, url])
+              require(result.returncode == 0, 'Cannot fetch ' + name)
+          def digest(stream):
+              return hashlib.file_digest(stream, 'sha256').hexdigest()
+          hashes = {}
+          for name in names:
+              with open(name, 'rb') as f:
+                  hashes[name] = digest(f)
+              require(assets[name]['digest'] == 'sha256:' + hashes[name], 'GitHub asset digest mismatch')
+          expected = {h + '  ' + n for n, h in hashes.items() if n != 'SHA256SUMS.txt'}
+          require(set(Path('SHA256SUMS.txt').read_text().splitlines()) == expected, 'Checksum mismatch')
+          catalog = json.loads(Path('catalog.json').read_bytes())
+          require(catalog['version'] == tag[1:] and catalog['mods'], 'Catalog version mismatch')
+          for field, name in [('package', archive), ('launcher', exe)]:
+              item = catalog[field]
+              require(item['file'] == name and item['sha256'] == hashes[name] and item['size'] == assets[name]['size'], 'Catalog asset mismatch')
+          with zipfile.ZipFile(archive) as z:
+              require(sum(i.file_size for i in z.infolist()) < 2 * 1024**3, 'Unexpected archive size')
+              require(z.getinfo('VERSION.txt').file_size < 128 and z.read('VERSION.txt').decode().strip() == tag[1:], 'Archive version mismatch')
+              with z.open(exe) as f:
+                  require(digest(f) == hashes[exe], 'Bundled launcher mismatch')
+              require('mods/bbc_mods.dll' in z.namelist() and z.testzip() is None, 'Invalid mod archive')
+          current = latest()
+          if current['id'] != rel['id']:
+              raise SystemExit(0)
+          require({a['name']: a['digest'] for a in current['assets'] if a['name'] in names} == {n: 'sha256:' + h for n,h in hashes.items()}, 'Release changed')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              print('version=' + tag[1:], file=out)
+              print('sha=' + hashes[archive], file=out)
+
+      - name: Rebuild the production website
+        if: steps.package.outputs.version != ''
+        env:
+          DEPLOY_HOOK: ${{ secrets.BBC_WEBSITE_DEPLOY_HOOK }}
+        run: |
+          set -eu
+          test -n "$DEPLOY_HOOK"
+          curl --silent --fail --max-time 30 --request POST --output /dev/null "$DEPLOY_HOOK"
+
+      - name: Confirm the live static release
+        if: steps.package.outputs.version != ''
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+          SHA: ${{ steps.package.outputs.sha }}
+        shell: python
+        run: |
+          import json, os, time, urllib.request
+          for _ in range(24):
+              time.sleep(10)
+              try:
+                  with urllib.request.urlopen('https://bbc-continued.vercel.app/data/project.json', timeout=8) as r:
+                      catalog = json.load(r)['catalog']
+                  if catalog['version'] == os.environ['VERSION'] and catalog['package']['sha256'] == os.environ['SHA']:
+                      print('Verified production site for', catalog['version'])
+                      break
+              except (OSError, KeyError, ValueError):
+                  pass
+          else:
+              raise SystemExit('Website is still serving an older or incomplete version')
