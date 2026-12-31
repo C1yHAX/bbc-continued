@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Instant, SystemTime};
 
-use bbc_runtime::folders;
+use bbc_runtime::{folders, title};
 
 use crate::{gamepad, starter};
 
@@ -951,12 +951,11 @@ impl KbmIconMap {
     }
 }
 
-/// The other starters are closer to VODKA, which uses F7 and F10 itself.
+/// The other starters are closer to VODKA, which uses F7 and F10 itself. Ports that have converted
+/// the game are too, although some of them call it `larp.exe`.
 fn running_in_larp() -> bool {
-    std::env::current_exe()
-        .ok()
-        .and_then(|program| program.file_stem().map(|name| name.to_string_lossy().to_ascii_lowercase().starts_with("larp")))
-        .unwrap_or(false)
+    let named_larp = |program: PathBuf| program.file_stem()?.to_str().map(|name| name.to_ascii_lowercase().starts_with("larp"));
+    !title::is_the_program() && std::env::current_exe().ok().and_then(named_larp).unwrap_or(false)
 }
 
 fn load_kbm_icon_map() -> (KbmIconMap, Option<PathBuf>, Option<SystemTime>) {

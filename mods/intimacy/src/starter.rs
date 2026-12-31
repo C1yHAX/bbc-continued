@@ -17,18 +17,22 @@ pub fn file(name: &str) -> Option<PathBuf> {
 pub fn bindings() -> Option<PathBuf> {
     let named = homes().into_iter().flat_map(|home| starter_settings::paths(&home, "bindings"));
     let in_game = games(0).into_iter().map(|game| game.join("bindings.ini"));
-    named.chain(in_game).find(|file| file.is_file()).or_else(|| file("bindings.ini"))
+    variables("MNK_BINDINGS").chain(named).chain(in_game).find(|file| file.is_file()).or_else(|| file("bindings.ini"))
 }
 
 /// Folders that may hold the game: from the command line, the environment, the loaded game and the settings.
 pub fn games(title: usize) -> Vec<PathBuf> {
-    let is_game_dir = |name: &OsString| name.to_string_lossy().to_ascii_uppercase().ends_with("GAME_DIR");
-    let variables = env::vars_os().filter(|(name, _)| is_game_dir(name)).map(|(_, value)| value);
-    let mut games: Vec<PathBuf> = env::args_os().skip(1).chain(variables).map(PathBuf::from).collect();
+    let mut games: Vec<PathBuf> = env::args_os().skip(1).map(PathBuf::from).chain(variables("GAME_DIR")).collect();
     games.extend(modules::path(title as _));
     games.extend(homes().iter().flat_map(|home| starter_settings::games(home)));
     games.extend(homes());
     games.into_iter().map(without_program).collect()
+}
+
+/// The paths in the environment variables of the starter. Each port has its own word in front of their names.
+fn variables(name: &str) -> impl Iterator<Item = PathBuf> + use<'_> {
+    let is_wanted = move |own: &OsString| own.to_string_lossy().to_ascii_uppercase().ends_with(name);
+    env::vars_os().filter(move |(own, _)| is_wanted(own)).map(|(_, value)| value.into())
 }
 
 fn without_program(path: PathBuf) -> PathBuf {
