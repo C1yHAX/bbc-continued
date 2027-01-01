@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 (2027-01-01)
+
+- The launcher recognizes **WingVIn**. Its own window can stay open while you install or change switches, only the game has to be closed.
+- **Mod Settings** in the pause menu works in WingVIn. Before, it asked whether you want to exit the game.
+- In WingVIn without VISE, the **Clothes** tab of the loadout wheel showed the wrong items. The mods now find the state of the game there as well, which the emotes, the trunk wardrobe and the live preview in Body Studio need too.
+
 ## 1.0.3 (2026-12-31)
 
 - The mods work with the **Native** renderer of Vodka Continued. With several mods, streets and buildings were often missing there and the graphics card could stop. The cause is in the renderer: it depends on where Windows puts the memory of the game, and every mod moves it a little. BBC Continued now keeps the critical addresses free, which helps all other mods as well.

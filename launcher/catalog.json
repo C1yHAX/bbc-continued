@@ -1,20 +1,20 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "news": [
     {
-      "de": "Die Mods laufen jetzt auch mit dem Renderer „Nativ“ von Vodka Continued.",
-      "en": "The mods now work with the Native renderer of Vodka Continued.",
-      "zh": "模组现在也支持 Vodka Continued 的 Native 渲染器。"
+      "de": "Der Launcher erkennt jetzt WingVIn.",
+      "en": "The launcher now recognizes WingVIn.",
+      "zh": "启动器现在可以识别 WingVIn。"
     },
     {
-      "de": "Mit Spotify als Sender bleiben Filme und Videos im Browser unangetastet.",
-      "en": "With Spotify as the station, films and videos in the browser are left alone.",
-      "zh": "选择 Spotify 电台时，不再影响浏览器中播放的影片和视频。"
+      "de": "In WingVIn öffnet „Mod Settings“ im Pausenmenü die Seiten der Mods statt der Frage nach dem Beenden.",
+      "en": "In WingVIn, Mod Settings in the pause menu opens the mod pages instead of asking to exit the game.",
+      "zh": "在 WingVIn 中，暂停菜单的 Mod Settings 会打开模组页面，不再询问是否退出游戏。"
     },
     {
-      "de": "Neuer Schalter im Classic Mode: Das Bankkonto fasst in jedem Kapitel bis zu 999 Millionen Dollar.",
-      "en": "New switch in Classic Mode: the bank account holds up to $999 million in every chapter.",
-      "zh": "经典模式新增开关：每一章中银行账户最多可存 9.99 亿美元。"
+      "de": "Der Reiter „Clothes“ im Ausrüstungsrad zeigt auch in WingVIn ohne VISE die richtigen Teile.",
+      "en": "The Clothes tab of the loadout wheel shows the right items in WingVIn without VISE as well.",
+      "zh": "在未启用 VISE 的 WingVIn 中，装备轮盘的 Clothes 标签页也会显示正确的衣物。"
     }
   ],
   "launcher": null,
