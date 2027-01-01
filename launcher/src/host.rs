@@ -10,7 +10,7 @@ use crate::files;
 
 pub const LOADER: &str = "xinput1_4.dll";
 const FOR_OLD_PORTS: &str = "older-ports/";
-const MAX_FOUND: usize = 12;
+const MAX_FOUND: usize = 16;
 
 struct Kind {
     name: &'static str,
@@ -28,11 +28,14 @@ struct Kind {
     asks: bool,
     /// Its first versions do not load mods.
     aged: bool,
+    /// The launcher and the game are one program, which locks this file while the game runs.
+    lock: &'static str,
 }
 
-const PLAIN: Kind = Kind { name: "", sign: "", engine: "", data: &[], settings: "", plays: false, asks: false, aged: false };
+const PLAIN: Kind =
+    Kind { name: "", sign: "", engine: "", data: &[], settings: "", plays: false, asks: false, aged: false, lock: "" };
 
-const KNOWN: [Kind; 13] = [
+const KNOWN: [Kind; 14] = [
     Kind { name: "Vodka Continued", sign: "vodka-continued.exe", engine: "vodka", plays: true, ..PLAIN },
     Kind { name: "VODKA", sign: "vodka.exe", engine: "vodka", plays: true, aged: true, ..PLAIN },
     Kind { name: "Larp More Better", sign: "larp-launcher.exe", engine: "larp", plays: true, ..PLAIN },
@@ -52,6 +55,7 @@ const KNOWN: [Kind; 13] = [
     Kind { name: "Bogdy", sign: "bogdy.exe", engine: "bogdy", ..PLAIN },
     Kind { name: "Clancy", sign: "clancy.exe", engine: "clancy", ..PLAIN },
     Kind { name: "Yotikz", sign: "yotikz.exe", engine: "yotikz", ..PLAIN },
+    Kind { name: "WingVIn", sign: "wingvin.exe", engine: "WingVIn", lock: "state/run.lock", ..PLAIN },
     Kind { name: "Palmline", sign: "palmline.exe", engine: "palmline", settings: "mods/bbc", asks: true, ..PLAIN },
 ];
 
@@ -103,6 +107,7 @@ impl Host {
         let bin = [folder.join("bin"), folder.into()].into_iter().find(|place| programs(place).iter().any(runs_game));
         let bin = bin.unwrap_or_else(|| folder.into());
         let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_default();
+        let launcher = if kind.lock.is_empty() { launcher(programs(folder), kind.sign, name) } else { Some(program.into()) };
         Self {
             kind,
             name: name.into(),
@@ -112,7 +117,7 @@ impl Host {
             bin,
             program: program.into(),
             engine: engine.into(),
-            launcher: launcher(programs(folder), kind.sign, name),
+            launcher,
         }
     }
 
@@ -159,7 +164,8 @@ impl Host {
     }
 
     pub fn version(&self) -> Option<String> {
-        let texts = ["BUILD.txt", "CHANGELOG.md"].map(|name| fs::read_to_string(self.folder.join(name)).unwrap_or_default());
+        let texts = ["BUILD.txt", "CHANGELOG.md", "installed.txt"]
+            .map(|name| fs::read_to_string(self.folder.join(name)).unwrap_or_default());
         let folder = self.folder.file_name()?.to_string_lossy();
         texts.iter().find_map(|text| text.lines().take(40).find_map(version_in)).or_else(|| version_in(&folder))
     }
@@ -215,7 +221,10 @@ impl Host {
     }
 
     pub fn is_running(&self) -> bool {
-        processes().iter().any(|program| is_engine(program, &self.engine))
+        if self.kind.lock.is_empty() {
+            return processes().iter().any(|program| is_engine(program, &self.engine));
+        }
+        fs::File::open(self.home.join(self.kind.lock)).is_ok_and(|file| is_locked(&file))
     }
 
     /// Folders of the game that the starter's own settings name.
@@ -310,6 +319,12 @@ pub fn version_in(text: &str) -> Option<String> {
         .map(|token| token.trim_matches('.'))
         .find(|token| token.split('.').count() >= 2 && token.split('.').all(|number| !number.is_empty()))
         .map(str::to_owned)
+}
+
+fn is_locked(file: &fs::File) -> bool {
+    let is_free = file.try_lock_shared().is_ok();
+    let _ = file.unlock();
+    !is_free
 }
 
 fn processes() -> Vec<String> {
@@ -412,7 +427,7 @@ pub mod tests {
 
     #[test]
     fn every_known_starter_is_found() {
-        let layouts: [(&str, &[&str], &str); 14] = [
+        let layouts: [(&str, &[&str], &str); 15] = [
             ("Vodka Continued", &["vodka-continued.exe", "vodka-continued-launcher.exe"], "vodka-continued-launcher.exe"),
             ("VODKA", &["vodka.exe", "vodka-launcher.exe"], "vodka-launcher.exe"),
             ("Larp More Better", &["larp-launcher.exe", "tools/larp-convert.exe"], "larp-launcher.exe"),
@@ -424,6 +439,7 @@ pub mod tests {
             ("Bogdy", &["bogdy.exe", "Bogdy-Launcher.exe"], "Bogdy-Launcher.exe"),
             ("Clancy", &["Clancy Launcher.exe", "Clancy.cmd", "bin/clancy.exe"], "Clancy Launcher.exe"),
             ("Yotikz", &["Yotikz.exe", "bin/yotikz.exe"], "yotikz.exe"),
+            ("WingVIn", &["WingVIn.exe", "installed.txt"], "WingVIn.exe"),
             ("Palmline", &["palmline.exe", "Logs-packen.cmd", "Start-Series-S.cmd", "Start.cmd"], "Start.cmd"),
             ("Coroq", &["Coroq.exe", "native/coroq-engine.exe"], "Coroq.exe"),
             ("Suspect", &["Suspect-Launcher (1).exe", "other-launcher.exe", "note.cmd"], "Suspect-Launcher (1).exe"),
@@ -508,6 +524,23 @@ pub mod tests {
             assert!(!is_engine(program, engine), "{program}");
         }
         assert!(processes().len() > 5);
+    }
+
+    #[test]
+    fn a_launcher_that_is_also_the_game_tells_when_it_plays() {
+        let dir = tempfile::tempdir().unwrap();
+        put(
+            dir.path(),
+            &[("state/run.lock", "{}"), ("installed.txt", "serial 1798683087\nversion 0.1.22\nnote Fixed in 0.1.21")],
+        );
+        let host = fake(dir.path(), &["WingVIn.exe"]);
+        assert_eq!(host.version().as_deref(), Some("0.1.22"));
+        assert!(host.launcher().is_some() && !host.starts_game("WingVIn.exe") && !host.is_running());
+        let lock = fs::File::open(dir.path().join("state/run.lock")).unwrap();
+        lock.lock().unwrap();
+        assert!(host.is_running());
+        lock.unlock().unwrap();
+        assert!(!host.is_running());
     }
 
     #[test]

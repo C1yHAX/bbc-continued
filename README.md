@@ -9,7 +9,7 @@
   <a href="https://github.com/C1yHAX/bbc-continued/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/C1yHAX/bbc-continued/ci.yml?branch=main&amp;style=flat-square&amp;labelColor=3a2459&amp;label=CI" alt="Tests"></a>
   <br>
   <a href="#mods"><img src="https://img.shields.io/badge/Windows-10_Mods-a05bff?style=flat-square&amp;labelColor=3a2459" alt="Ten mods"></a>
-  <a href="#ports"><img src="https://img.shields.io/badge/Ports-13%2B-45e6c4?style=flat-square&amp;labelColor=3a2459" alt="Works with 13 ports and more"></a>
+  <a href="#ports"><img src="https://img.shields.io/badge/Ports-14%2B-45e6c4?style=flat-square&amp;labelColor=3a2459" alt="Works with 14 ports and more"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Launcher-EN_%C2%B7_DE_%C2%B7_ZH-a05bff?style=flat-square&amp;labelColor=3a2459" alt="English, German, Chinese"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-45e6c4?style=flat-square&amp;labelColor=3a2459" alt="GPL-3.0 license"></a>
 </p>
@@ -102,6 +102,7 @@ All ports use the same package. It works with ports that load mods early, with p
 | Suspect | `%LOCALAPPDATA%\Suspect\mods` | Start Suspect once before you install |
 | Coroq | `%LOCALAPPDATA%\Coroq\mods` | Switch on each BBC file in Coroq's own mod list |
 | Palmline | `mods` | Confirm the BBC files when Palmline asks |
+| WingVIn | `mods` | AMD cards only. Needs WingVIn 0.1.22 or newer. Mods that you switch off on WingVIn's own Mods page have to be switched on there again |
 | Mandy, Darner, Tequila, Bogdy, Clancy, Yotikz | `mods` | |
 | Others | `mods` | Recognized if they can load mods |
 

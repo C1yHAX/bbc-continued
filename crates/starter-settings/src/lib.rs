@@ -3,13 +3,13 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const FILES: [&str; 4] = ["launcher-config.json", "lmb.toml", "config.json", "launcher/config.json"];
+const FILES: [&str; 5] = ["launcher-config.json", "lmb.toml", "config.json", "config.toml", "launcher/config.json"];
 
 /// The folders of the game named by the files in `folder`.
 pub fn games(folder: &Path) -> Vec<PathBuf> {
     let text = fs::read_to_string(folder.join("game-dir.txt")).unwrap_or_default();
     let named = first_line(&text).map(|game| folder.join(game));
-    named.into_iter().chain(["gameDir", "game_dir"].into_iter().flat_map(|key| paths(folder, key))).collect()
+    named.into_iter().chain(["gameDir", "game_dir", "game"].into_iter().flat_map(|key| paths(folder, key))).collect()
 }
 
 /// The paths with this key in the files in `folder`.
@@ -66,6 +66,7 @@ mod tests {
         assert_eq!(value(json, "bindings"), None);
         assert_eq!(value("[meta]\ngame_dir = 'E:\\Games\\VI'\n", "game_dir").as_deref(), Some(r"E:\Games\VI"));
         assert_eq!(value("game_dir = 5", "game_dir"), None);
+        assert_eq!(value("game_mode = \"on\"\ngame = 'D:\\Games\\VI'\n", "game").as_deref(), Some(r"D:\Games\VI"));
         assert_eq!(value("\"gameDir\": \"cut", "gameDir"), None);
     }
 
