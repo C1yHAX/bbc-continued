@@ -80,7 +80,7 @@ pub extern "C" fn bbc_mod_init(game_base: usize, tls_index: u32) {
 
     persist::load_ini();
 
-    if sdk::init(tls_index) {
+    if sdk::init(game_base, tls_index) {
         sdk::register_switch(
             "Salon Plus",
             "salon_plus.retain",

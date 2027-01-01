@@ -681,7 +681,7 @@ pub extern "C" fn bbc_mod_init(base_addr: usize, tls_index: u32) {
     logging::to_file("lucia-emotes.log");
     tracing::info!("Lucia Emotes {} (base {base_addr:#x}, tls {tls_index})", env!("CARGO_PKG_VERSION"));
     rva::BASE.store(base_addr, Ordering::Release);
-    if !sdk::init(tls_index) {
+    if !sdk::init(base_addr, tls_index) {
         tracing::warn!("bbc_mods.dll is missing, the switches are not in Mod Settings");
     }
     rva::verify_prologues(base_addr);

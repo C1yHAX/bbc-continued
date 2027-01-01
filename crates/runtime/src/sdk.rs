@@ -2,9 +2,8 @@
 
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicU32, Ordering};
 
-use crate::modules;
+use crate::{modules, thread};
 
 pub const HOST: &CStr = c"bbc_mods.dll";
 
@@ -28,11 +27,10 @@ struct Interface {
 }
 
 static INTERFACE: OnceLock<Interface> = OnceLock::new();
-static TLS_INDEX: AtomicU32 = AtomicU32::new(u32::MAX);
 
 /// False if `bbc_mods.dll` is missing or too old.
-pub fn init(tls_index: u32) -> bool {
-    set_title_tls_index(tls_index);
+pub fn init(base: usize, tls_index: u32) -> bool {
+    thread::init(base, tls_index);
     let interface = unsafe {
         (|| {
             Some(Interface {
@@ -51,15 +49,6 @@ pub fn init(tls_index: u32) -> bool {
 /// `T` must be the function pointer type of that export.
 pub unsafe fn export<T: Copy>(name: &CStr) -> Option<T> {
     unsafe { modules::export(modules::find(HOST)?, name) }
-}
-
-pub fn set_title_tls_index(index: u32) {
-    TLS_INDEX.store(index, Ordering::Release);
-}
-
-/// The slot of the game's static thread data, see [`crate::title::Title`].
-pub fn title_tls_index() -> Option<u32> {
-    Some(TLS_INDEX.load(Ordering::Acquire)).filter(|index| *index != u32::MAX)
 }
 
 /// Text for a label of the game, or `None` to remove it.

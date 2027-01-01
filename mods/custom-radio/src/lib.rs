@@ -31,7 +31,7 @@ pub extern "C" fn bbc_mod_init(base: usize, tls_index: u32) {
     INIT_ONCE.call_once(|| {
         logging::to_file("custom-radio.log");
         tracing::info!("Custom Radio {} (base {base:#x}, tls {tls_index})", env!("CARGO_PKG_VERSION"));
-        if sdk::init(tls_index) {
+        if sdk::init(base, tls_index) {
             radio::install(base);
         } else {
             tracing::warn!("not installed: bbc_mods.dll is missing");

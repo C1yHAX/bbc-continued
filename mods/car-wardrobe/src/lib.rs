@@ -114,7 +114,7 @@ pub extern "C" fn bbc_mod_init(game_base: usize, tls_index: u32) {
     logging::to_file("car-wardrobe.log");
     tracing::info!("Trunk Wardrobe {} (base {game_base:#x}, tls {tls_index})", env!("CARGO_PKG_VERSION"));
 
-    if sdk::init(tls_index) {
+    if sdk::init(game_base, tls_index) {
         sdk::register_switch(
             "Car Trunk Wardrobe",
             "car_wardrobe.enabled",

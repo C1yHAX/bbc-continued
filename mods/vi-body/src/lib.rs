@@ -1182,7 +1182,7 @@ pub extern "C" fn bbc_mod_init(base: usize, tls_index: u32) {
         state::init();
         hair_makeup::init_persistent_body_mods();
         char_mix::init_persistent_char_mix();
-        let has_settings = sdk::init(tls_index);
+        let has_settings = sdk::init(base, tls_index);
         if !has_settings {
             tracing::warn!("bbc_mods.dll is missing, the options are not in Mod Settings");
         }

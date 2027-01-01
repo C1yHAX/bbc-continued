@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Once, OnceLock};
 
 use bbc_runtime::title::{self, Title};
-use bbc_runtime::{logging, modules, plugins};
+use bbc_runtime::{logging, modules, plugins, thread};
 use mod_settings::switches::{self, Switch};
 
 static STARTED: Once = Once::new();
@@ -23,7 +23,7 @@ pub extern "C" fn bbc_mod_init(base: usize, tls_index: u32) {
     STARTED.call_once(|| {
         logging::to_file("bbc-mods.log");
         tracing::info!("BBC Continued {} (base {base:#x}, tls {tls_index})", env!("CARGO_PKG_VERSION"));
-        bbc_runtime::sdk::set_title_tls_index(tls_index);
+        thread::init(base, tls_index);
         if own_plugins().iter().any(|file| plugins::is_script_host(file)) {
             switches::register(Switch {
                 group: "BBCVIHook",

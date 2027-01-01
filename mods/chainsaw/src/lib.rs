@@ -351,7 +351,7 @@ pub extern "C" fn bbc_mod_init(base: usize, tls_index: u32) {
         tracing::info!("Chainsaw {} (base {base:#x}, tls {tls_index})", env!("CARGO_PKG_VERSION"));
         BASE.store(base, Ordering::Release);
 
-        if !sdk::init(tls_index) {
+        if !sdk::init(base, tls_index) {
             tracing::warn!("not installed: bbc_mods.dll is missing");
             return;
         }
