@@ -39,6 +39,7 @@ const SIDEBAR_STACK_PANEL_ID: u32 = 0x2482_E34C;
 const HASH_SETTINGS_LABEL: u32 = 0x2226_FB22;
 const HASH_LARP_SETTINGS_LABEL: u32 = 0x5386_0577;
 const APP_HASH_SETTINGS_MENU: u32 = 0x7241_7E17;
+const EVENT_OPEN_SETTINGS: u32 = 0x0FD0_408D;
 
 const HASH_MODS: u32 = 0xBEBD_0007;
 const APP_MODS: u32 = 0xBEBD_00A2;
@@ -172,6 +173,15 @@ unsafe fn button_behaviours(base: usize, button: *mut c_void) -> (usize, usize) 
         }
     }
     (action, focus)
+}
+
+/// Some starters add rows of their own that are copies of Settings. They keep its label but do something else.
+unsafe fn opens_settings(base: usize, button: *mut c_void) -> bool {
+    let mut behaviours = Vec::new();
+    unsafe { collect_own_behaviours(button, &mut behaviours) };
+    behaviours.into_iter().any(|behaviour| unsafe {
+        *(behaviour as *const usize) == base + VT_BUTTON_ACTION_BEH && *((behaviour + 0x78) as *const u32) == EVENT_OPEN_SETTINGS
+    })
 }
 
 const OWNED_WIDGET_FIELDS: [usize; 8] = [0x78, 0x90, 0xB8, 0xE8, 0xF0, 0xF8, 0x100, 0x140];
@@ -659,7 +669,7 @@ unsafe fn inject_entries(base: usize) -> bool {
         if let Some(slot) = script_present.get_mut(label.wrapping_sub(sidebar::LABEL) as usize) {
             *slot = child;
         }
-        if label == HASH_SETTINGS_LABEL {
+        if label == HASH_SETTINGS_LABEL && settings.is_none_or(|(_, found, _)| !unsafe { opens_settings(base, found) }) {
             settings = Some((i as u32, child, text));
         }
         for (k, (hash, _)) in ENTRIES.iter().enumerate() {
@@ -1012,4 +1022,33 @@ pub fn install(base: usize) {
         }
     }
     tracing::info!("pause menu: {} mod pages", switches::tabs().len());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const BASE: usize = 0x1_4000_0000;
+
+    /// A row of the pause menu whose buttons send these events.
+    fn row(events: &[u32]) -> *mut c_void {
+        let place = |words: Vec<usize>| words.leak().as_mut_ptr() as usize;
+        let button = |event: &u32| {
+            let mut words = vec![0; 16];
+            (words[0], words[0x78 / 8]) = (BASE + VT_BUTTON_ACTION_BEH, *event as usize);
+            place(words)
+        };
+        let buttons = place(events.iter().map(button).collect());
+        let mut row = vec![0; 16];
+        row[0x78 / 8] = place(vec![buttons, events.len()]);
+        place(row) as *mut c_void
+    }
+
+    #[test]
+    fn copies_of_the_settings_row_can_do_something_else() {
+        const EXIT_GAME: u32 = 0x4558_4954;
+        assert!(unsafe { opens_settings(BASE, row(&[EVENT_OPEN_SETTINGS, 0])) });
+        assert!(!unsafe { opens_settings(BASE, row(&[EXIT_GAME, 0])) });
+        assert!(!unsafe { opens_settings(BASE, row(&[])) });
+    }
 }
